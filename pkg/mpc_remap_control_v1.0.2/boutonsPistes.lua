@@ -721,6 +721,6 @@ function boutonsPistes.OnLoad()
   print("[boutonsPistes] pret, pistes : " .. tostring(nombre()) .. ", courante : " .. tostring(index()))
   if not annonce then
     annonce = true
-    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.0.1 : OK") end)
+    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.0.2 : OK") end)
   end
 end

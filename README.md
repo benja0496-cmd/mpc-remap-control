@@ -4,7 +4,7 @@
 
 Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
 
-**[⬇ Download 1.0.1](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.1.tar.gz)** for MPC Live III, MPC OS 3.11 ([install steps](#install)).
+**[⬇ Download 1.0.2](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.2.tar.gz)** for MPC Live III, MPC OS 3.11 ([install steps](#install)).
 
 By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
@@ -39,12 +39,12 @@ Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It wi
 ## Install
 
 1. On the MPC, in *Preferences > Enhancements*, turn on **Enable Enhancements**, **External Plugin Support**, **Unverified Controller Scripts** and **Developer Mode** (SSH).
-2. Download [`mpc_remap_control_v1.0.1.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.1.tar.gz).
+2. Download [`mpc_remap_control_v1.0.2.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.2.tar.gz).
 3. From a computer on the same network, with your MPC's address:
 
 ```sh
-scp mpc_remap_control_v1.0.1.tar.gz root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.0.1.tar.gz && sh mpc_remap_control_v1.0.1/installer.sh'
+scp mpc_remap_control_v1.0.2.tar.gz root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.0.2.tar.gz && sh mpc_remap_control_v1.0.2/installer.sh'
 ```
 
 Run the installer even if you already copied the plugin folder by hand: the plugin is only the screen, and it shows "Module missing" until the installer has loaded the part that reads the buttons. It finds your plugin folder by itself (internal or external drive).
@@ -100,4 +100,4 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Testé sur une seule machine (MPC Live III, MPC OS 3.11) : à utiliser à vos risques, après avoir enregistré votre projet. [Télécharger la version 1.0.1](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.1.tar.gz). L'installation est décrite plus haut, dans *Install*.
+Testé sur une seule machine (MPC Live III, MPC OS 3.11) : à utiliser à vos risques, après avoir enregistré votre projet. [Télécharger la version 1.0.2](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.2.tar.gz). L'installation est décrite plus haut, dans *Install*.
