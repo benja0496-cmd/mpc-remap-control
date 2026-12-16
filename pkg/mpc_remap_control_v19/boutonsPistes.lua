@@ -1,4 +1,4 @@
--- boutonsPistes v18 : execute les actions des boutons de la facade MPC Live III.
+-- boutonsPistes v19 : execute les actions des boutons de la facade MPC Live III.
 -- Le module boutons_pistes.so reconnait les gestes et envoie le numero de l'action en CC 110 (canal 16) sur le port
 -- virtuel "Boutons Pistes" (CC 111 avant, pour les numeros de 128 et plus ; CC 112 : nombre d'etapes d'une macro). Les reglages se font dans le plugin "Boutons". Les numeros viennent de spec.py.
 
@@ -42,11 +42,16 @@ local saut = nil            -- { but = index vise, fin = tick limite }
 local annonce = false
 local erreurVue = false
 
+local anglais = nil           -- langue de l'ecran du plugin, donnee par le module (CC 113)
+local function dire(fr, en)
+  pcall(function() mpc.ui.ShowTUIFeedback(anglais and en or fr) end)
+end
+
 local function erreur(ou, e)
   print("[boutonsPistes] ERREUR " .. ou .. " : " .. tostring(e))
   if not erreurVue then
     erreurVue = true
-    pcall(function() mpc.ui.ShowTUIFeedback("ERREUR pistes : " .. ou) end)
+    dire("ERREUR MPC Remap : " .. ou, "MPC Remap ERROR: " .. ou)
   end
 end
 
@@ -155,7 +160,7 @@ end
 local function aller(but)    -- piste absolue, numerotee a partir de 0
   local n = nombre()
   if n and but > n - 1 then
-    pcall(function() mpc.ui.ShowTUIFeedback("Piste " .. (but + 1) .. " : absente") end)
+    dire("Piste " .. (but + 1) .. " : absente", "Track " .. (but + 1) .. ": not in this project")
     return false
   end
   file, attente, saut = 0, nil, nil
@@ -279,7 +284,7 @@ local function finBus(ok)
   elseif ok then
     ouvrir(b.def.vue)
   else
-    pcall(function() mpc.ui.ShowTUIFeedback(b.def.titre .. " : introuvable") end)
+    dire(b.def.titre .. " : introuvable", b.def.titre .. ": not found")
     if b.depart and index() ~= b.depart then   -- on revient a la piste de depart
       pcall(function() mpc.clipMatrix.SelectTrack(b.depart) end)
     end
@@ -426,6 +431,11 @@ local function choisir(e)
   if e.nom then pcall(e.choix) else pcall(function() mpc.clipMatrix.SelectTrack(e.but) end) end
 end
 
+local ANGLAIS = {
+  ["piste introuvable"] = "track not found", ["une fenetre est ouverte"] = "close the open window first",
+  ["mixeur pas ouvert"] = "mixer did not open", ["a toucher a l'ecran"] = "tap it on the screen",
+  ["rien ne s'est ouvert"] = "nothing opened", ["vue changee"] = "view changed",
+}
 local function finEffet(message)
   local e = effet
   effet = nil
@@ -434,7 +444,7 @@ local function finEffet(message)
   print("[boutonsPistes] effet " .. e.slot .. " de " .. e.titre .. " : " .. message .. ", vue "
     .. tostring(modeActuel()) .. ", fenetre " .. tostring(fenetre()) .. ", piste " .. tostring(index()))
   if e.touche then choisir(e) end
-  pcall(function() mpc.ui.ShowTUIFeedback("Effet " .. e.slot .. " : " .. message) end)
+  dire("Effet " .. e.slot .. " : " .. message, "Effect " .. e.slot .. ": " .. (ANGLAIS[message] or message))
 end
 
 local function afficher(but, d, vue)     -- d : 1 plugin, 2 a 5 effet 1 a 4 ; vue : page du mixeur (1 a 5)
@@ -672,6 +682,7 @@ end
 
 function boutonsPistes.HandleMIDICC(channel, cc, value)
   if cc == 111 then haut = value
+  elseif cc == 113 then anglais = value == 1
   elseif cc == 112 then
     etapes, attendues, limite, libre = {}, value, ticks + 50, ticks
   elseif cc == 110 then
@@ -690,7 +701,7 @@ end
 function boutonsPistes.HandleTimer()
   ticks = ticks + 1
   if ticks % 50 == 1 then
-    essayer("signe de vie", function() boutonsPistes.midiOut.SendMIDICC(CANAL, SIGNE_DE_VIE, 127, 0) end)
+    essayer("signe de vie", function() boutonsPistes.midiOut.SendMIDICC(CANAL, SIGNE_DE_VIE, anglais == nil and 1 or 127, 0) end)
   end
   verifier()
   avancer()
@@ -705,10 +716,11 @@ function boutonsPistes.OnLoad()
   essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 110) end)
   essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 111) end)
   essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 112) end)
+  essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 113) end)
   essayer("timer", function() boutonsPistes.timer.Start(TICK) end)
   print("[boutonsPistes] pret, pistes : " .. tostring(nombre()) .. ", courante : " .. tostring(index()))
   if not annonce then
     annonce = true
-    pcall(function() mpc.ui.ShowTUIFeedback("Boutons v18 : OK") end)
+    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control v19 : OK") end)
   end
 end

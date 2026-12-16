@@ -1,5 +1,5 @@
 #!/bin/sh
-# Retire les boutons v18 et le plugin, remet l'ancien script remapVues et relance MPC. Les autres modules restent.
+# Retire les boutons v19 et le plugin, remet l'ancien script remapVues et relance MPC. Les autres modules restent.
 SO=/data/mpc-addins/boutons-pistes/boutons_pistes.so
 DD=/run/systemd/system/acvs.service.d
 C=$DD/90-mpc-addins.conf
@@ -13,6 +13,6 @@ rm -f "$DD/95-boutons-pistes.conf" "$D/boutonsPistes.ini" "$D/boutonsPistes.lua"
 if [ -f "$SAVE/remettre_remap.sh" ]; then sh "$SAVE/remettre_remap.sh" && echo "Ancien script remapVues remis."; fi
 mkdir -p "$SAVE"
 cp /data/mpc-addins/boutons-pistes/boutons.conf "$SAVE/" 2>/dev/null   # reglages gardes pour une reinstallation
-rm -rf /data/mpc-addins/boutons-pistes /data/boutons_pistes "/nvme/VST2 Plugins/AA Utility - VST - Boutons" "/nvme/VST2 Plugins/Perso - VST - Boutons"
+rm -rf /data/mpc-addins/boutons-pistes /data/boutons_pistes "/nvme/VST2 Plugins/ABRACADABJA - VST - MPC Remap Control" "/nvme/VST2 Plugins/AA Utility - VST - Boutons" "/nvme/VST2 Plugins/Perso - VST - Boutons"
 systemctl daemon-reload
 systemctl restart acvs && echo "Retire. MPC redemarre."

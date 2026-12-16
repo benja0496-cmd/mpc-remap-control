@@ -1,5 +1,5 @@
+import os,re
 # Source unique des boutons et des fonctions : produit table.h (C/C++), tables.lua et sert a l'ecran.
-import os
 BOUTONS=[("Locate",0x46),("Flèche <",0x44),("Flèche >",0x45),("Flèche <<",0x47),("Flèche >>",0x48),
 ("Arrange",0x70),("Mixer",0x21),("Main",0x34),("Sounds",0x79),("Edit",0x0C),("Sample Edit",0x2B),("Track Mute",0x2C),
 ("Mutes",0x72),("Q-Link",0x00),("Load",0x29),("Save",0x32),("TC",0x2D),("Tap Tempo",0x35),("Loop On",0x4A),
@@ -65,16 +65,55 @@ CASES=[[(a,nom(a)) for a in [Q(MIXER)]+[10+i for i,v in enumerate(VUES) if v!="T
  [(a,nom(a)) for a in (Q(PISTE),Q(STEP),Q(MATRICE),6,7,42,43,50,51,52,53)],[(a,nom(a)) for a in list(range(65,97))+[Q(SUBMIX),Q(RETURN),Q(SORTIE)]],[(97+i,nom(97+i)) for i in range(NM)]]
 NC=35; assert max(len(c) for c in CASES)<=NC
 assert len({n for _,n in BOUTONS})==len(BOUTONS) and all(i<1000 for i,_ in ACTIONS)
+# ---- anglais : phrases entieres, puis morceaux. Tout texte francais oublie arrete la fabrication.
+EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retour":"Back","APPRENDRE":"LEARN","puis appuie sur un vrai bouton":"then press a real button",
+"J'ÉCOUTE…":"LISTENING…","appuie sur le bouton à régler":"press the button to set up","Module absent":"Module missing","à réinstaller":"reinstall it","Actif":"Active","les réglages s'appliquent":"settings are applied",
+"Script absent":"Script missing","voir Enhancements":"see Enhancements","Désactivé":"Disabled","fonctions d'origine":"original functions","Bouton à régler":"Button to set up",
+"Appui":"Press","Double appui":"Double press","Appui long":"Long press","Shift + bouton":"Shift + button","un appui normal":"a normal press","deux appuis rapides":"two quick presses",
+"bouton maintenu une demi-seconde":"button held for half a second","Shift tenu, puis le bouton":"hold Shift, then the button","Language / Langue":"Language / Langue","La langue de cet écran.":"The language of this screen.",
+"Remappage":"Remapping","Coupe tous les réglages d'un coup. Les boutons retrouvent leur fonction d'origine.":"Turns every setting off at once. The buttons get their original function back.",
+"Remettre ce bouton":"Reset this button","Le bouton choisi sur la page MAPPING reprend le réglage de départ.":"The button chosen on the MAPPING page goes back to its default.",
+"Tout remettre":"Reset all","Tous les boutons reprennent leur réglage de départ.":"Every button goes back to its default.",
+"« Origine » garde la fonction de la MPC. « Rien » rend le geste muet.":"\"Original\" keeps the MPC's function. \"Nothing\" makes the gesture do nothing.",
+"Play, Play Start, Stop, Rec, Overdub, Menu et Shift ne sont jamais remappés.":"Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped.",
+"Les réglages restent actifs dans tous les projets, même sans ce plugin.":"Settings stay active in every project, even without this plugin.",
+"Activé":"On","Coupé":"Off","Remettre":"Reset","Fait":"Done","Vues":"Views","Déplacement":"Navigation","Pistes":"Tracks","Laisser cette étape vide":"Leave this step empty",
+"Quel bouton veux-tu régler ?":"Which button do you want to set up?","Actuel :":"Now:","Vider la macro":"Clear macro","Vidée":"Cleared",
+"Pour lancer la macro : page MAPPING, choisis un geste, puis l'onglet Macros.":"To run the macro: MAPPING page, pick a gesture, then the Macros tab.",
+"Mixer : quelle page veux-tu afficher ?":"Mixer: which page do you want to show?","Que veux-tu afficher ?":"What do you want to show?","Entrée / Sortie":"I/O","La dernière utilisée":"Last one used",
+"Juste la sélectionner":"Just select it","Juste l'afficher":"Just show it","Son plugin":"Its plugin","Effets":"Effects","Send":"Sends","Précédente":"Previous","Suivante":"Next",
+"Haut":"Up","Bas":"Down","Gauche":"Left","Droite":"Right","Piste…":"Track…","Matrice…":"Matrix…","Quel Submix ?":"Which submix?","Quel Return ?":"Which return?","Quelle sortie ?":"Which output?",
+"Piste : dans quel sens ?":"Track: which way?","Step : dans quel sens ?":"Step: which way?","Matrice : dans quel sens ?":"Matrix: which way?",
+"Une vue du mixeur :":"A mixer page:","Ouvrir un effet :":"Open an effect:",
+"Effet : la MPC ouvre le mixeur, vue Effets, puis l'emplacement choisi. S'il est vide, elle propose d'en charger un.":"Effect: the MPC opens the mixer's Effects page, then the chosen slot. If it is empty, it offers to load one.",
+"Pour toujours retomber au même endroit":"To always land in the same place",
+"Quand les 16 boutons du haut montrent tes pistes, leur nombre doit être un multiple du saut.":"When the 16 top buttons show your tracks, their number must be a multiple of the jump.",
+"Exemple pour x16 : 16, 32 ou 48 pistes. S'il en manque, ajoute des pistes vides à la fin du projet.":"For x16: 16, 32 or 48 tracks. If some are missing, add empty tracks at the end of the project.",
+"Au bout du projet":"At the end of the project","Le saut s'arrête sur la première ou la dernière piste. Le retour peut alors tomber ailleurs.":"The jump stops on the first or last track. Coming back can then land elsewhere.",
+"Exemple avec 27 pistes, en x16 : piste 1, 17, 27, puis retour sur 11.":"Example with 27 tracks, x16: track 1, 17, 27, then back to 11."}
+MOTS=[("Matrice, haut : de combien de cases ?","Matrix, up: how many cells?"),("Matrice, bas : de combien de cases ?","Matrix, down: how many cells?"),("Matrice, gauche : de combien de cases ?","Matrix, left: how many cells?"),("Matrice, droite : de combien de cases ?","Matrix, right: how many cells?"),
+("Matrice haut","Matrix up"),("Matrice bas","Matrix down"),("Matrice gauche","Matrix left"),("Matrice droite","Matrix right"),
+("Piste précédente","Previous track"),("Piste suivante","Next track"),("Première piste","First track"),("Dernière piste","Last track"),("Preset précédent","Previous preset"),("Preset suivant","Next preset"),
+("Métronome","Metronome"),("Entrée/Sortie","I/O"),("Effets","Effects"),("> Send","> Sends"),("Effet ","Effect "),("Piste ","Track "),("Vue ",""),("Flèche ","Arrow "),("Moins -","Minus -"),
+(" : que doit faire le bouton ?",": what should the button do?"),(" : de combien ?",": how many?"),(" de la macro : que faut-il faire ?"," of the macro: what should it do?"),("Étape ","Step ")]
+def tr(t,l):
+    if not l: return t
+    if t in EN: return EN[t]
+    m=re.match(r"(Appui long|Double appui|Appui|Shift \+ bouton)( : que.*)",t)
+    if m: return EN[m[1]]+dict(MOTS)[m[2]]
+    for a,b in MOTS: t=t.replace(a,b)
+    assert not re.search(r"[éèêàçùÉ]|Piste|Vue|Effet\b|bouton\b|Matrice|quel|combien",t),"non traduit : "+t
+    return t
 def q(s): return '"'+s+'"'
 # Noms courts pour la chaine d'une macro, et leur largeur en pixels (caracteres de 25) : le plugin coupe les lignes.
-def court(a):
-    t=NOM[a].replace("Vue ","").replace(" (Mixer)","")
+def court(a,l=0):
+    t=tr(NOM[a],l).replace("Vue ","").replace(" (Mixer)","")
     return t
 TAILLE=25
-def largeurs():
+def largeurs(l=0):
     from PIL import ImageFont
     f=ImageFont.truetype(os.environ["MPC_SDK"]+"/tools/fonts/TitilliumWeb-Regular.ttf",TAILLE)
-    return [int(f.getlength(court(a))*1.04+1) for a,_ in ACTIONS]
+    return [int(f.getlength(court(a,l))*1.04+1) for a,_ in ACTIONS]
 if __name__=="__main__":
     o=["// Produit par spec.py","#ifndef TABLE_H","#define TABLE_H","enum { NB = %d, NA = %d, NM = %d, NE = %d, NO = %d, NQ = %d, NQU = %d, NBUS = %d, Q_PISTE = %d, Q_BUS = %d, M_ID = 97 };"%(len(BOUTONS),len(ACTIONS),NM,NE,len(ONGLETS),NQ,len(QUESTIONS),len(BUS),AFF_PISTE,AFF_BUS)]
     o.append("static const unsigned char B_NOTE[NB] = {%s};"%", ".join(str(n) for _,n in BOUTONS))
@@ -85,9 +124,10 @@ if __name__=="__main__":
     o.append("static const unsigned short A_ID[NA] = {%s};"%", ".join(str(i) for i,_ in ACTIONS))
     o.append("static const short QUESTION[%d][NQ] = {%s};"%(len(QUESTIONS),", ".join("{"+",".join(str(r[k][1]) if k<len(r) and r[k] else "-1" for k in range(NQ))+"}" for _,r,_ in QUESTIONS)))
     o.append("static const signed char PARENT[NQU] = {%s};"%", ".join("-1" if p is None else str(p) for _,_,p in QUESTIONS))
-    o+=["#ifdef __cplusplus","static const char *const B_NOM[NB] = {%s};"%", ".join(q(b) for b,_ in BOUTONS),
-        "static const char *const A_COURT[NA] = {%s};"%", ".join(q(court(a)) for a,_ in ACTIONS),
-        "static const short A_LARGE[NA] = {%s};"%", ".join(map(str,largeurs())),
-        "static const char *const A_NOM[NA] = {%s};"%", ".join(q(a) for _,a in ACTIONS),"#endif","#endif"]
+    o+=["#ifdef __cplusplus"]
+    for nom,n,f in (("char *const B_NOM","NB",lambda l:[q(tr(b,l)) for b,_ in BOUTONS]),("char *const A_COURT","NA",lambda l:[q(court(a,l)) for a,_ in ACTIONS]),
+                    ("short A_LARGE","NA",lambda l:map(str,largeurs(l))),("char *const A_NOM","NA",lambda l:[q(tr(t,l)) for _,t in ACTIONS])):
+        o.append("static const %s[2][%s] = {%s};"%(nom,n,", ".join("{"+", ".join(f(l))+"}" for l in (0,1))))
+    o+=["#endif","#endif"]
     open("table.h","w").write("\n".join(o)+"\n")
     open("vues.lua.txt","w").write("\n".join('  [%d] = "%s",'%(10+i,v) for i,v in enumerate(VUES)))

@@ -13,10 +13,10 @@ static int key(int n,int v){unsigned char g[8];char b[3]={(char)0x90,(char)n,(ch
 static void chk(const char*nm,int ok){if(!ok)bad++;printf("%s %s (n=%d %d %d)\n",ok?"ok   ":"ECHEC",nm,nout,nout>0?vals[0]:-1,nout>1?vals[1]:-1);nout=0;}
 int main(int c,char**v){snd_rawmidi_open(&p,0,"hw:0,0,1",0);ctl=(int(*)(int,int,int,int))dlsym(RTLD_DEFAULT,"bp_ctl");
  if(c>3){ chk("macros a 8 etapes",ctl(10,0,0,0)==457&&ctl(10,0,3,0)==28&&ctl(10,0,1,0)==0&&ctl(10,1,0,0)==3&&ctl(10,1,1,0)==5&&ctl(10,1,2,0)==43&&ctl(10,1,3,0)==0&&ctl(10,2,0,0)==2&&ctl(10,2,3,0)==5&&ctl(1,0,0,0)==98);return bad;}
- if(c>2){ /* fichier v3 */ chk("migration v3",ctl(1,34,0,0)==54&&ctl(1,33,0,0)==55&&ctl(1,0,0,0)==81&&ctl(1,6,1,0)==0);return bad;}
- if(c>1){ /* relecture des reglages */ chk("relu",ctl(1,0,0,0)==81&&ctl(1,6,1,0)==1&&ctl(1,10,0,0)==50&&ctl(8,0,0,0)==2&&ctl(10,1,0,0)==69&&ctl(10,1,2,0)==43&&ctl(10,1,3,0)==162&&ctl(10,0,0,0)==0&&ctl(1,7,0,0)==98&&ctl(1,8,0,0)==162);return bad;}
+ if(c>2){ /* fichier v3 */ chk("migration v3",ctl(1,34,0,0)==54&&ctl(1,33,0,0)==55&&ctl(1,0,0,0)==81&&ctl(1,6,1,0)==0&&ctl(13,0,0,0)==0);return bad;}
+ if(c>1){ /* relecture des reglages */ chk("relu",ctl(1,0,0,0)==81&&ctl(1,6,1,0)==1&&ctl(1,10,0,0)==50&&ctl(8,0,0,0)==2&&ctl(13,0,0,0)==0&&ctl(10,1,0,0)==69&&ctl(10,1,2,0)==43&&ctl(10,1,3,0)==162&&ctl(10,0,0,0)==0&&ctl(1,7,0,0)==98&&ctl(1,8,0,0)==162);return bad;}
  int a;
- chk("version",ctl(0,0,0,0)==5); chk("etat sans script",ctl(8,0,0,0)==2);
+ chk("version",ctl(0,0,0,0)==6); chk("etat sans script",ctl(8,0,0,0)==2);
  a=key(0x45,127);key(0x45,0);chk("sans script natif",a==127&&!nout); a=key(0x46,127);key(0x46,0);chk("locate bloque",a==0&&!nout);
  heartbeat();MS(60);chk("etat actif",ctl(8,0,0,0)==1);
  a=key(0x45,127);chk("fleche",a==0&&nout==1&&vals[0]==3);key(0x45,0);
@@ -51,6 +51,9 @@ int main(int c,char**v){snd_rawmidi_open(&p,0,"hw:0,0,1",0);ctl=(int(*)(int,int,
  ctl(11,2,0,3);ctl(11,2,1,3);ctl(11,2,2,3);ctl(11,2,3,3);ctl(2,9,0,99);MS(400);key(0x0c,127);key(0x0c,0);MS(30);key(0x45,127);key(0x45,0);e=nout;MS(150);
  chk("appui pendant la macro",e<8&&nout==e&&SEQ(0,112,4)&&SEQ(nout-2,112,0)&&SEQ(nout-1,110,3));
  ctl(12,2,0,0);chk("macro videe",ctl(10,2,0,0)==0&&ctl(10,2,3,0)==0);ctl(7,0,0,0);chk("tout remettre garde les macros",ctl(10,1,0,0)==69&&ctl(1,7,0,0)==0);
+ { extern int battement; heartbeat();MS(60);nout=0;
+   chk("langue de depart : anglais",ctl(13,0,0,0)==1); ctl(14,0,0,0); chk("francais, dit au script",ctl(13,0,0,0)==0&&nout==1&&SEQ(0,113,0)); ctl(14,0,0,0); chk("deja francais",!nout);
+   battement=1;heartbeat();MS(60);chk("script qui demande la langue",nout==1&&SEQ(0,113,0));battement=127;heartbeat();MS(60);chk("script qui la connait",!nout); }
  ctl(2,10,0,50);ctl(2,6,1,1);ctl(2,7,0,98);ctl(2,8,0,162);
  ctl(6,0,0,0);chk("defaut bouton",ctl(1,0,0,0)==11);ctl(2,0,0,81);MS(700);
  puts(bad?"ECHECS":"MODULE OK");return bad;}

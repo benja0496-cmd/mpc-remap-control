@@ -7,7 +7,7 @@
 #include <vector>
 #include <functional>
 #include <unistd.h>
-extern "C" { extern unsigned char feed[]; extern int flen,fpos,nout,vals[]; void heartbeat(void);
+extern "C" { extern unsigned char feed[]; extern int flen,fpos,nout,vals[],outs[]; void heartbeat(void);
 int snd_rawmidi_open(void**,void**,const char*,int); long snd_rawmidi_read(void*,void*,unsigned long); }
 static AEffect*E; static int echo=0; static int bad; static void*p;
 static int&majr(); static VstIntPtr host(AEffect*e,VstInt32 op,VstInt32 i,VstIntPtr,void*,float v){ if(op==audioMasterVersion)return 2400; if(op==audioMasterUpdateDisplay)majr()++; if(op==audioMasterAutomate&&echo&&e)e->setParameter(e,i,v); return 0;}
@@ -79,4 +79,13 @@ int main(int c,char**v){ void*h=dlopen(v[1],RTLD_NOW|RTLD_LOCAL); if(!h){puts(dl
   /* coupe des longues lignes */ for(int m=0;m<8;m++)for(int e=0;e<NE;e++){int id=0; do id=A_ID[rand()%NA]; while(id>=97&&id<105); ctl(11,m,e,id);} MS(500); for(int i=T;i<T+26;i++){std::string s=txt(i); if(s.size()>98||s.empty()){ko++;printf("ligne %d trop longue %zu\n",i,s.size());}}
   n=E->dispatcher(E,effGetChunk,0,0,&ch,0); std::string p2((char*)ch,n); E->dispatcher(E,effSetChunk,0,(VstIntPtr)p2.size(),(void*)p2.data(),0); MS(800); v("apres chargement",lit(4).empty()?"":"ok","ok");
   ck("chaines des macros",ko==0); }
+  { int ko=0; auto v=[&](const char*n,std::string got,std::string want){ if(got!=want){ko++;printf("%s : [%s] au lieu de [%s]\n",n,got.c_str(),want.c_str());} };
+   enum { L=50, BE=51, GE=52, EE=56, PE=60 }; for(int m=0;m<8;m++) ctl(12,m,0,0);
+   heartbeat(); ctl(2,0,0,130); ctl(2,0,1,98); ctl(11,1,0,162); ctl(11,1,3,43); setv(2,0,NB); MS(400);
+   v("langue",txt(L),"Français"); v("fr",txt(3)+"/"+txt(25),"Piste 1 > Effet 1/Piste 5 > Effet 1 + Preset suivant"); v("en prete",txt(GE),"Track 1 > Effect 1");
+   nout=0; setv(L,1,2); MS(500); v("anglais",txt(L)+std::to_string(ctl(13,0,0,0)),"English1"); v("chaine en",txt(25),"Track 5 > Effect 1 + Next preset"); v("boutons en",txt(BE),"Locate"); v("dit au script",std::to_string(outs[0])+"="+std::to_string(vals[0]),"113=1");
+   setv(17,1,NM); MS(250); v("etapes en",txt(EE)+"/"+txt(EE+1)+"/"+txt(EE+3),"Track 5 > Effect 1/Empty/Next preset"); v("macro vide",txt(31),"empty");
+   on(10,2,NL); MS(250); on(11,2,NO); MS(60); on(12,4,NC+3); MS(250); v("question en",txt(PE),"Track 5"); on(10,0,NL); MS(250);
+   n=E->dispatcher(E,effGetChunk,0,0,&ch,0); std::string p3((char*)ch,n); setv(L,0,2); MS(400); E->dispatcher(E,effSetChunk,0,(VstIntPtr)p3.size(),(void*)p3.data(),0); MS(900); v("projet anglais, reglage francais garde",txt(L)+std::to_string(ctl(13,0,0,0)),"Français0");
+   ck("langues",ko==0); }
  E->dispatcher(E,effClose,0,0,0,0); puts(bad?"ECHECS":"PLUGIN OK"); return bad; }

@@ -15,7 +15,10 @@
 namespace {
 enum P { kStatut = 0, kApprendre, kBouton, kAppui, kDouble, kLong, kShift, kActif, kRemettre, kToutRemettre, kListe, kOnglet, kChoixFonction, kChoixBouton,
          kQuestion, kChoixQuestion, kPiste, kMacro, kEtape, kVider = kEtape + NE,
-         kTexte, kBus = kTexte + 2 * (4 + NM + 1), kNum };   // textes : 2 lignes par geste, par macro, et pour la macro affichee
+         kTexte, kBus = kTexte + 2 * (4 + NM + 1),
+         kLangue, kBoutonEn, kGesteEn, kEtapeEn = kGesteEn + 4, kPisteEn = kEtapeEn + NE, kNum };
+// ...En : les memes choix avec les noms anglais. L'ecran montre l'un ou l'autre selon la langue.
+//   // textes : 2 lignes par geste, par macro, et pour la macro affichee
 constexpr int kRetour = NQ, kSansReponse = NQ + 1;   // question sur une piste ; reponses speciales
 constexpr int kAucun = NC + 2;   // case de repos : NC cases, Origine, Rien, aucun
 using Ctl = int (*)(int, int, int, int);
@@ -34,7 +37,7 @@ public:
     {
         for (auto& t : touched_) t.store(0);
         for (auto& t : pushed_) t.store(0);
-        std::vector<std::string> b(B_NOM, B_NOM + NB), a(A_NOM, A_NOM + NA);
+        std::vector<std::string> b(B_NOM[0], B_NOM[0] + NB), a(A_NOM[0], A_NOM[0] + NA);
         add(mpc::choiceParam("statut", "Statut", {"Module absent", "Actif", "Script absent", "Désactivé"}, 0));
         add(mpc::boolParam("apprendre", "Apprendre", false));
         add(mpc::choiceParam("bouton", "Bouton", b, 0));
@@ -82,6 +85,16 @@ public:
         }
         add(mpc::choiceParam("bus", "Sortie", {"Submix 1", "Submix 2", "Submix 3", "Submix 4", "Submix 5", "Submix 6", "Submix 7", "Submix 8",
             "Return 1", "Return 2", "Return 3", "Return 4", "Master (1/2)", "Out 3/4", "Out 5/6"}, 0));
+        add(mpc::choiceParam("langue", "Langue", {"Français", "English"}, 1));
+        std::vector<std::string> be(B_NOM[1], B_NOM[1] + NB), ae(A_NOM[1], A_NOM[1] + NA), te;
+        for (int i = 1; i <= 32; ++i) te.push_back("Track " + std::to_string(i));
+        add(mpc::choiceParam("button", "Button", be, 0));
+        static const char* const kGestes[4][2] = {{"press", "Press"}, {"doublepress", "Double press"}, {"longpress", "Long press"}, {"shiftbutton", "Shift + button"}};
+        for (int g = 0; g < 4; ++g) add(mpc::choiceParam(kGestes[g][0], kGestes[g][1], ae, 0));
+        ae[0] = "Empty";
+        static const char* const kSteps[NE][2] = {{"step1", "Step 1"}, {"step2", "Step 2"}, {"step3", "Step 3"}, {"step4", "Step 4"}};
+        for (int i = 0; i < NE; ++i) add(mpc::choiceParam(kSteps[i][0], kSteps[i][1], ae, 0));
+        add(mpc::choiceParam("track", "Track", te, 0));
         ignoreUntil_.store(nowMs() + 1000);
         ready_.store(true);
         worker_ = std::thread([this] { run(); });
@@ -121,8 +134,8 @@ private:
     static mpc::PluginInfo makeInfo()
     {
         mpc::PluginInfo info;
-        info.name = "Boutons";
-        info.vendor = "AA Utility";
+        info.name = "MPC Remap Control";
+        info.vendor = "ABRACADABJA";
         info.uniqueId = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
         info.version = 1000;
         info.isInstrument = true;
@@ -167,17 +180,17 @@ private:
         int a[NE], n = 0, ligne = 0, x = 0;
         out[0].clear(); out[1].clear();
         for (int e = 0; e < NE; ++e) { const int id = ctl_(10, m, e, 0); if (id > 1) a[n++] = actionIndex(id); }
-        if (!n) out[0] = "vide";
+        if (!n) out[0] = langue_ ? "empty" : "vide";
         for (int k = 0; k < n; ++k)
         {
-            const int w = A_LARGE[a[k]] + (k ? PLUS : 0);
+            const int w = A_LARGE[langue_][a[k]] + (k ? PLUS : 0);
             if (ligne == 0 && k && x + w > large) { ligne = 1; x = 0; }
             if (ligne == 1 && x + w > large - (k + 1 < n ? AUTRES : 0))
             {
-                out[1] += " + " + std::to_string(n - k) + (n - k > 1 ? " autres" : " autre");
+                out[1] += " + " + std::to_string(n - k) + (langue_ ? " more" : n - k > 1 ? " autres" : " autre");
                 return;
             }
-            out[ligne] += std::string(k ? (x ? " + " : "+ ") : "") + A_COURT[a[k]];
+            out[ligne] += std::string(k ? (x ? " + " : "+ ") : "") + A_COURT[langue_][a[k]];
             x += w;
         }
     }
@@ -230,10 +243,14 @@ private:
             {
                 lookup = t + 1000;
                 Ctl c = reinterpret_cast<Ctl>(dlsym(RTLD_DEFAULT, "bp_ctl"));
-                if (c && c(0, 0, 0, 0) == 5) { ctl_ = c; seen = c(5, 0, 0, 0) >> 8; }
+                if (c && c(0, 0, 0, 0) == 6) { ctl_ = c; seen = c(5, 0, 0, 0) >> 8; }
             }
             if (t < ignoreUntil_.load()) { closeAt = 0; push(kListe, 0); push(kQuestion, 0); push(kChoixFonction, kAucun); push(kChoixBouton, NB); push(kChoixQuestion, kSansReponse); forcer = true; continue; }
             if (!ctl_) { push(kStatut, 0); push(kApprendre, 0); push(kListe, 0); continue; }
+
+            if (changed(kLangue, t)) { ctl_(14, getInt(kLangue), 0, 0); forcer = true; }
+            langue_ = ctl_(13, 0, 0, 0) == 1;
+            if (!busy(kLangue)) push(kLangue, langue_);
 
             // Une liste s'ouvre sur l'onglet du choix actuel, et se ferme apres un choix.
             if (changed(kListe, t))
@@ -250,7 +267,7 @@ private:
                 if (v < kAucun && (v >= NC || id) && getInt(kListe) >= 2 && !closeAt)
                 {
                     if (id >= 1000) push(kQuestion, id - 1000 + 1);
-                    else if (id >= 65 && id <= 96) { push(kPiste, id - 65); push(kQuestion, Q_PISTE + 1); }
+                    else if (id >= 65 && id <= 96) { push(kPiste, id - 65); push(kPisteEn, id - 65); push(kQuestion, Q_PISTE + 1); }
                     else if (apply(id)) closeAt = t + 150;
                 }
                 push(kChoixFonction, kAucun);
@@ -308,6 +325,12 @@ private:
                     if (!busy(kEtape + e)) push(kEtape + e, actionIndex(ctl_(10, macro_, e, 0)));
                 }
 
+            // Les memes choix pour l'ecran anglais.
+            push(kBoutonEn, selected_);
+            push(kPisteEn, getInt(kPiste));
+            for (int g = 0; g < 4; ++g) push(kGesteEn + g, actionIndex(ctl_(1, selected_, g, 0)));
+            for (int e = 0; e < NE; ++e) push(kEtapeEn + e, actionIndex(ctl_(10, macro_, e, 0)));
+
             // L'ecran suit le module, sauf sur ce que l'utilisateur est en train de changer.
             const int etat = ctl_(8, 0, 0, 0);
             push(kStatut, etat);
@@ -330,7 +353,7 @@ private:
     std::atomic<bool> stop_{false}, ready_{false};
     Ctl ctl_ = nullptr;
     bool learning_ = false;
-    int selected_ = 0, macro_ = 0, origine_ = 0;   // origine_ : question d'ou vient le choix d'une sortie
+    int langue_ = 1, selected_ = 0, macro_ = 0, origine_ = 0;   // origine_ : question d'ou vient le choix d'une sortie
     std::mutex textes_;
     std::string texte_[kBus - kTexte], noms_[kBus - kTexte][2];
     bool redessiner_ = false;

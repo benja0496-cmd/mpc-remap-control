@@ -1,5 +1,5 @@
 #!/bin/sh
-# Boutons v18 : module reglable + plugin "Boutons". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control v19 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -11,10 +11,11 @@ T=$SAVE/avant
 DD=/run/systemd/system/acvs.service.d
 DEV="/nvme/MPC Documents/Devices"
 VST="/nvme/VST2 Plugins"
-PL="AA Utility - VST - Boutons"
-PL1="Perso - VST - Boutons"   # ancien nom, jusqu'a la v13
+PL="ABRACADABJA - VST - MPC Remap Control"
+PL1="Perso - VST - Boutons"         # ancien nom, jusqu'a la v13
+PL2="AA Utility - VST - Boutons"    # ancien nom, v15 a v18
 LOG=/tmp/boutons_pistes.log
-stop() { echo "ARRET : $1"; exit 1; }
+stop() { echo "ARRET / STOPPED : $1"; exit 1; }
 mpcpid() { p=$(pidof MPC 2>/dev/null | cut -d' ' -f1); [ -n "$p" ] || p=$(systemctl show acvs -p MainPID | sed 's/.*=//'); [ "$p" = 0 ] || echo "$p"; }
 remettre() {   # l'etat sauvegarde dans $T
   for f in 90-mpc-addins.conf 95-boutons-pistes.conf; do
@@ -23,13 +24,14 @@ remettre() {   # l'etat sauvegarde dans $T
   rm -rf "$A" "$DEV/BoutonsPistes"
   if [ -d "$T/addin" ]; then cp -r "$T/addin" "$A"; fi
   if [ -d "$T/script" ]; then cp -r "$T/script" "$DEV/BoutonsPistes"; fi
-  rm -rf "${VST:?}/$PL" "${VST:?}/$PL1"
+  rm -rf "${VST:?}/$PL" "${VST:?}/$PL1" "${VST:?}/$PL2"
   if [ -d "$T/plugin" ]; then cp -r "$T/plugin" "$VST/$PL"; fi
   if [ -d "$T/plugin1" ]; then cp -r "$T/plugin1" "$VST/$PL1"; fi
+  if [ -d "$T/plugin2" ]; then cp -r "$T/plugin2" "$VST/$PL2"; fi
   if [ -n "$NOUVEAU_REMAP" ]; then sh "$SAVE/remettre_remap.sh"; fi
 }
 annuler() {
-  echo "PROBLEME : $1. Je remets tout comme avant."
+  echo "PROBLEME : $1. Je remets tout comme avant. / Something failed: putting everything back."
   cp "$LOG" "$LOG.echec" 2>/dev/null || true
   remettre
   systemctl daemon-reload; systemctl reset-failed acvs 2>/dev/null || true; systemctl restart acvs || true
@@ -52,6 +54,7 @@ if [ -d "$A" ]; then cp -r "$A" "$T/addin"; fi
 if [ -d "$DEV/BoutonsPistes" ]; then cp -r "$DEV/BoutonsPistes" "$T/script"; fi
 if [ -d "$VST/$PL" ]; then cp -r "$VST/$PL" "$T/plugin"; fi
 if [ -d "$VST/$PL1" ]; then cp -r "$VST/$PL1" "$T/plugin1"; fi
+if [ -d "$VST/$PL2" ]; then cp -r "$VST/$PL2" "$T/plugin2"; fi
 
 # 2. L'ancien script remapVues est range (pas supprime) : la nouvelle methode le remplace
 NOUVEAU_REMAP=""
@@ -73,7 +76,7 @@ mkdir -p "$A" "$DEV/BoutonsPistes"
 cp boutons_pistes.so "$SO.new"; mv "$SO.new" "$SO"; chmod 755 "$SO"
 cp retirer.sh "$A/"
 if [ ! -f "$A/boutons.conf" ] && [ -f "$SAVE/boutons.conf" ]; then cp "$SAVE/boutons.conf" "$A/"; fi
-rm -rf "${VST:?}/$PL" "${VST:?}/$PL1"; cp -r "$PL" "$VST/"
+rm -rf "${VST:?}/$PL" "${VST:?}/$PL1" "${VST:?}/$PL2"; cp -r "$PL" "$VST/"
 TACTILE=""
 if grep -q '^local TOUCHER *= *true' "$DEV/BoutonsPistes/boutonsPistes.lua" 2>/dev/null; then TACTILE=1; fi
 cp boutonsPistes.ini boutonsPistes.lua "$DEV/BoutonsPistes/"
@@ -84,7 +87,7 @@ C=$DD/90-mpc-addins.conf
 { if [ -f "$C" ]; then grep -v '^Environment=LD_PRELOAD=' "$C"; else echo "[Service]"; fi; echo "Environment=LD_PRELOAD=$NEW"; } > "$C.new"
 mv "$C.new" "$C"
 rm -f "$LOG"; sync
-echo "Redemarrage de MPC, controle pendant 40 secondes..."
+echo "Redemarrage de MPC, controle pendant 40 secondes... / Restarting MPC, checking for 40 seconds..."
 systemctl daemon-reload
 systemctl restart acvs || annuler "MPC ne demarre pas"
 sleep 20
@@ -94,7 +97,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la v18 est active."
-else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements."; fi
-if [ -f "$DEV/Addin Restore/addin_restore.lua" ]; then echo "PERMANENT : oui, Addin Restore est installe."
-else echo "PERMANENT : pas encore. Il manque le patch MPC Add-Ins (Addin Restore)."; fi
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la v19 est active. / RESULT: v19 is active."
+else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
+if [ -f "$DEV/Addin Restore/addin_restore.lua" ]; then echo "PERMANENT : oui / yes (Addin Restore)"
+else echo "PERMANENT : pas encore, il manque le patch MPC Add-Ins (Addin Restore). / Not yet: install Addin Restore to keep it after a reboot."; fi

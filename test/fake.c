@@ -16,6 +16,6 @@ int snd_seq_set_client_name(void*s,const char*n){(void)s;(void)n;return 0;}
 int snd_seq_create_simple_port(void*s,const char*n,unsigned a,unsigned b){(void)s;(void)n;(void)a;(void)b;return 0;}
 int snd_seq_event_output_direct(void*s,ev*e){(void)s;vals[nout]=*(int*)(e->b+24);outs[nout++]=*(int*)(e->b+20);return 28;}
 int snd_seq_poll_descriptors(void*s,struct pollfd*p,unsigned n,short e){(void)s;(void)n;p->fd=pp[0];p->events=e;return 1;}
-static int pending; static ev E;
-int snd_seq_event_input(void*s,ev**e){(void)s;struct pollfd p={pp[0],POLLIN,0};(void)pending;if(poll(&p,1,0)<1)return -11;char c;if(read(pp[0],&c,1)<1)return -11;memset(&E,0,28);E.b[0]=10;E.b[16]=15;E.b[20]=119;*e=&E;return 28;}
+static int pending; static ev E; int battement=127;
+int snd_seq_event_input(void*s,ev**e){(void)s;struct pollfd p={pp[0],POLLIN,0};(void)pending;if(poll(&p,1,0)<1)return -11;char c;if(read(pp[0],&c,1)<1)return -11;memset(&E,0,28);E.b[0]=10;E.b[16]=15;E.b[20]=119;*(int*)(E.b+24)=battement;*e=&E;return 28;}
 void heartbeat(void){if(write(pp[1],"x",1)<0)abort();}

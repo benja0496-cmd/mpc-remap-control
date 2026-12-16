@@ -108,7 +108,7 @@ static pthread_mutex_t mtx;
 static pthread_once_t init_once = PTHREAD_ONCE_INIT;
 static uint16_t act[NB][4], macro[NM][NE];
 static int8_t by_note[128];
-static int enabled = 1, dirty;
+static int enabled = 1, dirty, langue = 1;   // langue de l'ecran : 0 francais, 1 anglais
 static long long dirty_ms, learn_until;
 static int learn_btn, learn_seq;
 static int wake[2] = { -1, -1 };
@@ -126,9 +126,11 @@ static void load_conf(void)
     if (!f) return;
     char line[128];
     int version = 3;
+    langue = 0;                            // reglages d'avant la v19 : l'ecran etait en francais
     while (fgets(line, sizeof line, f)) {
         int n, a[4], on;
         if (sscanf(line, "version %d", &on) == 1) { version = on; continue; }
+        if (sscanf(line, "langue %d", &on) == 1) { langue = on == 1; continue; }
         if (sscanf(line, "actif %d", &on) == 1) { enabled = on != 0; continue; }
         if (!strncmp(line, "macro ", 6)) {              // jusqu'a la v15 : 8 etapes ; on garde les premieres, dans l'ordre
             enum { VIEUX = 8 };
@@ -160,13 +162,13 @@ static void save_conf(void)                 // sans le verrou ; ecriture complet
     pthread_mutex_lock(&mtx);
     memcpy(a, act, sizeof a);
     memcpy(m, macro, sizeof m);
-    int on = enabled;
+    int on = enabled, lg = langue;
     pthread_mutex_unlock(&mtx);
     char tmp[520];
     snprintf(tmp, sizeof tmp, "%s.new", conf);
     FILE *f = fopen(tmp, "we");
     if (!f) { logf_("ERREUR reglages non enregistres"); return; }
-    fprintf(f, "# Boutons : bouton <note> <appui> <double> <long> <shift> ; macro <numero> <4 etapes>\nversion 5\nactif %d\n", on);
+    fprintf(f, "# Boutons : bouton <note> <appui> <double> <long> <shift> ; macro <numero> <4 etapes>\nversion 6\nactif %d\nlangue %d\n", on, lg);
     for (int i = 0; i < NB; i++) fprintf(f, "bouton %d %d %d %d %d\n", B_NOTE[i], a[i][0], a[i][1], a[i][2], a[i][3]);
     for (int k = 0; k < NM; k++) {
         fprintf(f, "macro %d", k + 1);
@@ -200,11 +202,12 @@ static void kick(void) { if (wake[1] >= 0 && write(wake[1], "", 1) < 0) { /* ple
 // Pour le plugin. op : 0 version ; 1 lire action (bouton, geste) ; 2 ecrire (bouton, geste, action) ; 3 apprentissage
 // on/off ; 4 apprentissage actif ? ; 5 dernier bouton appris (compteur << 8 | bouton) ; 6 bouton par defaut ;
 // 7 tout par defaut ; 8 etat (1 actif, 2 script absent, 3 desactive) ; 9 activer/desactiver ; 10 lire etape
-// (macro, etape) ; 11 ecrire (macro, etape, action) ; 12 vider la macro. -1 : erreur.
+// (macro, etape) ; 11 ecrire (macro, etape, action) ; 12 vider la macro ; 13 lire la langue (0 francais,
+// 1 anglais) ; 14 la changer. -1 : erreur.
 EXPORT int bp_ctl(int op, int a, int b, int c)
 {
     pthread_once(&init_once, init);
-    if (op == 0) return 5;
+    if (op == 0) return 6;
     int r = 0, changed = 0;
     pthread_mutex_lock(&mtx);
     switch (op) {
@@ -227,6 +230,8 @@ EXPORT int bp_ctl(int op, int a, int b, int c)
         if (macro[a][b] != c) { macro[a][b] = (uint16_t)c; changed = 1; }
         break;
     case 12: if (a < 0 || a >= NM) r = -1; else { memset(macro[a], 0, sizeof macro[a]); changed = 1; } break;
+    case 13: r = langue; break;
+    case 14: if (langue != (a == 1)) { langue = a == 1; changed = 1; if (script_alive()) send_cc(113, langue); } break;
     default: r = -1;
     }
     if (changed) { dirty = 1; dirty_ms = now_ms(); }
@@ -305,7 +310,10 @@ static void *worker(void *u)                // signe de vie du script (CC 119, c
         int r;
         while ((r = S.in(seq, &e)) >= 0 && e)
             if (e->type == 10 && e->data.control.param == 119 && (e->data.control.channel & 15) == 15)
+            {
                 if (!atomic_exchange(&alive_ms, now_ms())) logf_("script Lua detecte : boutons actifs");
+                if (e->data.control.value == 1) send_cc(113, langue);   // le script ne connait pas encore la langue
+            }
         if (r < 0 && r != -EAGAIN && r != -ENOSPC) nanosleep(&(struct timespec){ 0, 200000000 }, NULL);
     }
 }

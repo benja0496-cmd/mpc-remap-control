@@ -1,13 +1,17 @@
-# Boutons: remap the front-panel buttons of an MPC Live III, from its own screen
+# MPC Remap Control
 
-Press **APPRENDRE** (learn), hit a physical button, pick what it should do. No computer, no text file to edit.
+**Extend your workflow. Make your MPC answer to your fingers. Build muscle memory.**
+
+Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
+
+By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
 | Mapping | Choosing a track |
 | --- | --- |
 | ![Mapping page](images/mapping.png) | ![Track list](images/tracks.png) |
 | ![What to show](images/display.png) | ![Macros page](images/macros.png) |
 
-*Rendered previews of the plugin's pages. The interface is in French for now; English is planned.*
+*Rendered previews of the plugin's pages, drawn on a computer (that is why the first one says "Module missing").*
 
 ## What it does
 
@@ -25,7 +29,7 @@ Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped. Setting
 
 Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It will not install on anything else.
 
-- Version 17 is confirmed working there. Version 18 adds the clip matrix moves and two notes on screen; these passed the simulations but have no device report yet.
+- Version 17 is confirmed working there. The clip matrix moves (v18), the English screen and the new name (v19) passed the simulations but have no device report yet.
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
 **Use it at your own risk.** It loads a library into the MPC program and needs root access. It is not made or supported by Akai / inMusic. Save your project first: the installer restarts the MPC program.
@@ -33,17 +37,17 @@ Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It wi
 ## Install
 
 1. On the MPC, in *Preferences > Enhancements*, turn on **Enable Enhancements**, **External Plugin Support**, **Unverified Controller Scripts** and **Developer Mode** (SSH).
-2. Download `boutons_v18.tar.gz` from the [Releases](../../releases) page.
+2. Download `mpc_remap_control_v19.tar.gz` from the [Releases](../../releases) page.
 3. From a computer on the same network, with your MPC's address:
 
 ```sh
-scp boutons_v18.tar.gz root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS 'cd /tmp && tar xzf boutons_v18.tar.gz && sh boutons_v18/installer.sh'
+scp mpc_remap_control_v19.tar.gz root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v19.tar.gz && sh mpc_remap_control_v19/installer.sh'
 ```
 
 The installer keeps other preloaded modules, watches the MPC program for 40 seconds and puts everything back if something fails.
 
-4. On the MPC, add the plugin **Boutons** (developer **AA Utility**, under External Plugins) to a plugin track. It makes no sound.
+4. On the MPC, add the plugin **MPC Remap Control** (developer **ABRACADABJA**, under External Plugins) to a plugin track. It makes no sound. The language switch is on the **OPTIONS** page.
 
 After a reboot, the module is loaded again only if the [MPC Add-Ins patch (Addin Restore)](https://github.com/open-mpc/mpc-vst-plugins/tree/main/tools/mpc_patch/addin_restore) is installed.
 
@@ -56,7 +60,7 @@ ssh root@MPC_ADDRESS 'sh /data/mpc-addins/boutons-pistes/retirer.sh'
 ## How it works
 
 1. `boutons4.c` builds `boutons_pistes.so`, loaded into MPC with `LD_PRELOAD`. It reads the private button port, recognises gestures and hides remapped presses from MPC by setting their velocity to 0.
-2. Each action goes to a controller script, `boutonsPistes.lua`, through a virtual MIDI port (channel 16: CC 111 high bits, CC 110 number, CC 112 macro length, CC 119 heartbeat). Without the script, buttons keep their native function (a remapped Locate stays silent).
+2. Each action goes to a controller script, `boutonsPistes.lua`, through a virtual MIDI port (channel 16: CC 111 high bits, CC 110 number, CC 112 macro length, CC 113 language, CC 119 heartbeat). Without the script, buttons keep their native function (a remapped Locate stays silent).
 3. The plugin (`plugin/`) only edits the settings, through `bp_ctl()` exported by the module. They are saved in `/data/mpc-addins/boutons-pistes/boutons.conf`.
 
 `spec.py` is the single list of buttons, functions and questions. It generates `table.h`, and `skin.py` draws the screens from it. Code comments are in French.
@@ -65,8 +69,8 @@ ssh root@MPC_ADDRESS 'sh /data/mpc-addins/boutons-pistes/retirer.sh'
 
 ```sh
 git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk sdk
-MPC_SDK=$PWD/sdk sh build.sh          # needs python3 + Pillow and aarch64-linux-gnu-gcc
-lua5.4 test/t3.lua; lua5.4 test/t12.lua   # script, against a simulated MPC
+MPC_SDK=$PWD/sdk sh build.sh              # needs python3 + Pillow and aarch64-linux-gnu-gcc
+lua5.4 test/t3.lua; lua5.4 test/t12.lua; lua5.4 test/langue.lua   # script, against a simulated MPC
 bash test/run.sh                      # installer, in a simulated system (needs busybox)
 ```
 
@@ -77,8 +81,18 @@ bash test/run.sh                      # installer, in a simulated system (needs 
 - Approach inspired by [akai_standalone_remap](https://github.com/mmiroshnikov/akai_standalone_remap) (MIT) and [mpc-addin-remote](https://github.com/sd88me/mpc-addin-remote) (MIT).
 - Built with inMusic's [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk) (MIT).
 - Notes from the [Open MPC](https://github.com/open-mpc) projects helped a lot.
-- Designed and tested by benja0496-cmd; code written with Claude.
+- Designed and tested by ABRACADABJA (benja0496-cmd); code written with Claude.
 
 ## En français
 
-Boutons change la fonction des boutons physiques de la MPC Live III depuis son écran : appuie sur **APPRENDRE**, puis sur un bouton, et choisis ce qu'il doit faire. Chaque bouton a quatre gestes. Testé sur une seule machine, en 3.11 : à utiliser à tes risques, après avoir enregistré ton projet.
+**Étendez votre workflow. Faites répondre votre MPC à vos doigts. Facilitez la mémoire musculaire.**
+
+On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les place sous le bouton que *vous* choisissez : touchez **APPRENDRE**, appuyez sur un vrai bouton de la MPC Live III, choisissez ce qu'il doit faire. Le même geste, au même endroit, à chaque fois, jusqu'à ce que vos mains connaissent le chemin sans regarder.
+
+- **36 boutons, 4 gestes chacun :** appui, double appui, appui long, Shift + bouton.
+- **Aller droit au but :** une piste, son plugin, un effet, une page du mixeur, un Submix, un Return, une sortie.
+- **Se déplacer :** pistes, pas et matrice de clips, par 1, 4, 8 (et 16 pour les pistes et les pas).
+- **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
+- **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
+
+Testé sur une seule machine (MPC Live III, MPC OS 3.11) : à utiliser à vos risques, après avoir enregistré votre projet. L'installation est décrite plus haut, dans *Install*.
