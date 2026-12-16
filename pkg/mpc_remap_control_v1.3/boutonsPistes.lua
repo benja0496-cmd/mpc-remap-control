@@ -619,10 +619,116 @@ local function bougerMatrice(sens, n)
   end)
 end
 
+-- Mode des 16 boutons Step (930 a 945 : boutons 1 a 16), comme a la main : tenir Set, appuyer sur le bouton, relacher.
+-- Un geste tous les 3 ticks. Ensuite la MPC dit son mode ; s'il n'est pas le bon, on l'affiche, sans recommencer : un appui de
+-- trop pourrait ajouter un pas dans la sequence.
+local MODES_STEP = { "Drum Seq", "Note Seq", "Step Edit", "Note Length", "Last Step", "Automation", "Clip Launch", "Row Launch",
+  "Track Select", "Track Arm", "Track Mute", "Pad Mute", "Next Seq", "Q-Link Pad Grid", "Visuals", "Edit Actions" }
+local modeStep = nil        -- { n = bouton, etape, quand = tick du geste suivant, tient = Set est tenu }
+
+local function nomMode()    -- mode actuel, ou nil si la MPC ne le dit pas
+  local ok, v = pcall(function() return mpc.controlSurface.stepSequencer.GetCurrentMode() end)
+  if ok and type(v) == "string" and v ~= "" then return v end
+end
+local function pareil(a, b) return a:lower():gsub("[^%a]", "") == b:lower():gsub("[^%a]", "") end
+
+local function lacherSet()
+  if modeStep and modeStep.tient then
+    modeStep.tient = nil
+    essayer("relacher Set", function() mpc.controlSurface.stepSeqSet.Release() end)
+  end
+end
+
+local function changerMode(n)
+  local m = nomMode()
+  if m and pareil(m, MODES_STEP[n]) then return end          -- deja dans ce mode
+  modeStep = { n = n, etape = 1, quand = ticks + 3, tient = true }
+  local _, ok = essayer("tenir Set", function() mpc.controlSurface.stepSeqSet.Hold() end)
+  if not ok then modeStep = nil end
+end
+
+local function avancerMode()
+  if not modeStep or ticks < modeStep.quand then return end
+  local e, n = modeStep.etape, modeStep.n
+  modeStep.etape, modeStep.quand = e + 1, ticks + (e == 3 and 10 or 3)
+  if e == 1 then
+    local _, ok = essayer("bouton Step " .. n, function() mpc.controlSurface.stepSequencer.Press(n) end)
+    if not ok then lacherSet(); modeStep = nil end
+  elseif e == 2 then essayer("bouton Step " .. n, function() mpc.controlSurface.stepSequencer.Release(n) end)
+  elseif e == 3 then lacherSet()
+  else
+    modeStep = nil
+    local m = nomMode()
+    if m and not pareil(m, MODES_STEP[n]) then dire("Boutons Step : " .. m .. ", pas " .. MODES_STEP[n], "Step buttons: " .. m .. ", not " .. MODES_STEP[n]) end
+  end
+end
+
+-- Ecran Track Select ouvert sur une banque (920 a 923 : A a D). Le script tient Main comme un doigt, attend la fenetre, puis
+-- appuie sur la banque. Le module envoie CC 114 quand le vrai bouton est relache.
+--   bouton tenu : l'ecran se ferme au relachement ; appui court : il reste jusqu'au choix d'une piste (4 s au plus).
+local TENIR = { "main", "trackSelect", "programSelect" }   -- touches essayees, dans l'ordre
+local choix = nil           -- { banque, rang = touche tenue, fin = tick limite, ouvert, libre, piste }
+
+local function tenirTouche()
+  local nom = TENIR[choix.rang]
+  choix.tient = nil
+  local ok = pcall(function() mpc.controlSurface[nom].Hold() end)
+  if ok then choix.tient = nom end
+  choix.fin = ticks + (ok and 50 or 0)
+end
+
+local function fermerChoix()
+  if not choix then return end
+  local nom = choix.tient
+  choix = nil
+  if nom then essayer("relacher " .. nom, function() mpc.controlSurface[nom].Release() end) end
+end
+
+local function ouvrirChoix(banque)
+  choix = { banque = banque, rang = 1, fin = ticks + 50 }
+  if fenetre() ~= "Track Select" then tenirTouche() end     -- deja ouvert par la MPC (Main tenu) : seulement la banque
+end
+
+local function relacherChoix()   -- CC 114
+  if not choix then return end
+  if choix.ouvert then fermerChoix() else choix.libre = true end
+end
+
+local function avancerChoix()
+  if not choix then return end
+  if choix.ouvert then
+    if ticks >= choix.fin or (choix.libre and index() ~= choix.piste) then fermerChoix() end
+    return
+  end
+  local f = fenetre()
+  if f == "Track Select" or (f == nil and ticks >= choix.fin) then
+    choix.ouvert = true
+    choix.piste = index()
+    choix.fin = ticks + (choix.libre and 200 or 3000)        -- 4 s, ou 60 s au plus si le bouton est tenu
+    essayer("banque", function() mpc.controlSurface["bank" .. choix.banque].Press() end)
+  elseif ticks >= choix.fin then
+    if choix.tient then pcall(function() mpc.controlSurface[choix.tient].Release() end) end
+    choix.rang = choix.rang + 1
+    if TENIR[choix.rang] then tenirTouche()
+    else
+      choix = nil
+      dire("Track Select : ne s'ouvre pas (" .. tostring(f) .. ")", "Track Select: did not open (" .. tostring(f) .. ")")
+    end
+  end
+end
+
 local PAS_PISTES = { [4] = -8, [5] = 8, [8] = -4, [9] = 4, [40] = -16, [41] = 16 }
 local PAS_STEP = { [48] = 1, [49] = -1, [44] = 4, [45] = -4, [46] = 8, [47] = -8, [54] = 16, [55] = -16 }
 
 local function executer(a)
+  local avant = choix and choix.libre and choix.banque
+  fermerChoix()
+  if avant and a == 919 + avant then return end              -- deuxieme appui court : ferme
+  if modeStep then
+    if modeStep.etape == 2 then pcall(function() mpc.controlSurface.stepSequencer.Release(modeStep.n) end) end
+    lacherSet()
+    modeStep = nil
+  end
   bus = nil                  -- un nouvel appui arrete une recherche en cours
   onglet = nil
   effet = nil
@@ -643,6 +749,8 @@ local function executer(a)
   elseif a >= 65 and a <= 96 then aller(a - 65)
   elseif a >= 128 and a < 384 and (a - 128) % 8 >= 1 and (a - 128) % 8 <= 5 then
     afficher(math.floor((a - 128) / 8), (a - 128) % 8)
+  elseif a >= 930 and a <= 945 then changerMode(a - 929)
+  elseif a >= 920 and a <= 923 then ouvrirChoix(a - 919)
   elseif a >= 900 and a < 916 and a % 4 <= 2 then bougerMatrice(math.floor((a - 900) / 4), CASES[a % 4])
   elseif a >= 512 and a < 888 and a % 8 <= 4 then       -- une vue du mixeur, pour une piste ou une sortie
     local k, v = math.floor((a - 512) / 8), a % 8 + 1
@@ -668,7 +776,7 @@ local libre = 0                  -- tick a partir duquel l'etape suivante peut p
 local haut = 0                   -- CC 111 : numero divise par 128
 
 local function occupe()
-  return file ~= 0 or attente or saut or bus or onglet or verif or pasRestants ~= 0 or effet or doigt
+  return file ~= 0 or attente or saut or bus or onglet or verif or pasRestants ~= 0 or effet or doigt or (choix and not choix.ouvert) or modeStep
 end
 
 local function avancerMacro()
@@ -683,6 +791,7 @@ end
 function boutonsPistes.HandleMIDICC(channel, cc, value)
   if cc == 111 then haut = value
   elseif cc == 113 then anglais = value == 1
+  elseif cc == 114 then relacherChoix()
   elseif cc == 112 then
     etapes, attendues, limite, libre = {}, value, ticks + 50, ticks
   elseif cc == 110 then
@@ -709,6 +818,8 @@ function boutonsPistes.HandleTimer()
   avancerBus()
   avancerOnglet()
   avancerEffet()
+  avancerChoix()
+  avancerMode()
   avancerMacro()
 end
 
@@ -717,10 +828,11 @@ function boutonsPistes.OnLoad()
   essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 111) end)
   essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 112) end)
   essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 113) end)
+  essayer("mapping", function() boutonsPistes.mappings.script.AddCCToScript(CANAL, 114) end)
   essayer("timer", function() boutonsPistes.timer.Start(TICK) end)
   print("[boutonsPistes] pret, pistes : " .. tostring(nombre()) .. ", courante : " .. tostring(index()))
   if not annonce then
     annonce = true
-    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.0.2 : OK") end)
+    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.3 : OK") end)
   end
 end

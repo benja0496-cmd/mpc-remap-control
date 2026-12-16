@@ -62,8 +62,8 @@ public:
         add(mpc::choiceParam("choixb", "Choix bouton", b, NB));
         // Deuxieme question (quelle page du mixeur ? que montrer de la piste ?), puis les macros.
         add(mpc::choiceParam("question", "Question", {"Aucune", "Mixer", "Piste", "Step", "Piste préc.", "Piste suiv.", "Step Prev", "Step Next", "Submix", "Return", "Sortie", "Afficher piste", "Afficher sortie",
-            "Matrice", "Matrice haut", "Matrice bas", "Matrice gauche", "Matrice droite"}, 0));
-        static_assert(NQU == 17 && NQ == 15 && NBUS == 15, "questions a adapter");
+            "Matrice", "Matrice haut", "Matrice bas", "Matrice gauche", "Matrice droite", "Track Select", "Mode Step"}, 0));
+        static_assert(NQU == 19 && NQ == 15 && NBUS == 15, "questions a adapter");
         add(mpc::choiceParam("choixq", "Choix question", {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "Retour", "-"}, kSansReponse));
         std::vector<std::string> pistes, macros;
         for (int i = 1; i <= 32; ++i) pistes.push_back("Piste " + std::to_string(i));

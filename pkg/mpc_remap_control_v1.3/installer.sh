@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control 1.0.2 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 1.3 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -105,7 +105,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.0.2 est active. / RESULT: version 1.0.2 is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.3 est active. / RESULT: version 1.3 is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
 if [ -f "$DEV/Addin Restore/addin_restore.lua" ]; then echo "PERMANENT : oui / yes (Addin Restore)"
 else echo "PERMANENT : pas encore, il manque le patch MPC Add-Ins (Addin Restore). / Not yet: install Addin Restore to keep it after a reboot."; fi

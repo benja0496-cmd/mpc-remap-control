@@ -4,7 +4,7 @@
 
 Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
 
-**[⬇ Download 1.0.2](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.2.tar.gz)** for MPC Live III, MPC OS 3.11 ([install steps](#install)).
+**[⬇ Download 1.3](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.3.tar.gz)** for MPC Live III, MPC OS 3.11 ([install steps](#install)).
 
 By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
@@ -12,6 +12,7 @@ By **ABRACADABJA**. Interface in English and French. [Version française plus ba
 | --- | --- |
 | ![Mapping page](images/mapping.png) | ![Track list](images/tracks.png) |
 | ![What to show](images/display.png) | ![Macros page](images/macros.png) |
+| ![Step button modes](images/step_buttons.png) | ![Track Select banks](images/track_select.png) |
 
 *Rendered previews of the plugin's pages, drawn on a computer (that is why the first one says "Module missing").*
 
@@ -22,6 +23,8 @@ By **ABRACADABJA**. Interface in English and French. [Version française plus ba
 - **Mixer:** any page (Volume, Pan/Volume, Send, Effects, I/O) for tracks 1 to 32, Submix 1 to 8, Return 1 to 4 and outputs 1/2, 3/4, 5/6.
 - **Insert effects:** open effect 1 to 4 of any of those.
 - **Moves:** previous / next track, Step Prev / Next, and up / down / left / right in the clip matrix, by x1, x4, x8 (and x16 for tracks and steps).
+- **Step buttons (new in 1.3):** switch the 16 step buttons straight to Drum Seq, Track Select, Track Arm, Track Mute, Clip Launch and 10 more modes, with one press.
+- **Track Select (new in 1.3):** open the Track Select screen on bank A, B, C or D. Hold the button to keep it open, or press once: it closes when you pick a track, or after 4 seconds.
 - **Others:** previous / next plugin preset, undo, redo, metronome, tap tempo.
 - **8 macros** of 4 steps each.
 
@@ -29,9 +32,9 @@ Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped. Setting
 
 ## Status
 
-Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It will not install on anything else.
+For the **MPC Live III (Gen2, 64-bit), MPC OS 3.11** only. It will not install on anything else.
 
-- Version 1.0 is confirmed working there by its author. Reports from other Live III owners are welcome: open an [issue](../../issues).
+- Version 1.3 is confirmed working by its author on one MPC Live III. A second Live III owner reported version 1.0.2 working. More reports from other Live III owners are welcome: open an [issue](../../issues).
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
 **Use it at your own risk.** It loads a library into the MPC program and needs root access. It is not made or supported by Akai / inMusic. Save your project first: the installer restarts the MPC program.
@@ -39,12 +42,12 @@ Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It wi
 ## Install
 
 1. On the MPC, in *Preferences > Enhancements*, turn on **Enable Enhancements**, **External Plugin Support**, **Unverified Controller Scripts** and **Developer Mode** (SSH).
-2. Download [`mpc_remap_control_v1.0.2.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.2.tar.gz).
+2. Download [`mpc_remap_control_v1.3.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.3.tar.gz).
 3. From a computer on the same network, with your MPC's address:
 
 ```sh
-scp mpc_remap_control_v1.0.2.tar.gz root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.0.2.tar.gz && sh mpc_remap_control_v1.0.2/installer.sh'
+scp mpc_remap_control_v1.3.tar.gz root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.3.tar.gz && sh mpc_remap_control_v1.3/installer.sh'
 ```
 
 Run the installer even if you already copied the plugin folder by hand: the plugin is only the screen, and it shows "Module missing" until the installer has loaded the part that reads the buttons. It finds your plugin folder by itself (internal or external drive).
@@ -97,7 +100,9 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **36 boutons, 4 gestes chacun :** appui, double appui, appui long, Shift + bouton.
 - **Aller droit au but :** une piste, son plugin, un effet, une page du mixeur, un Submix, un Return, une sortie.
 - **Se déplacer :** pistes, pas et matrice de clips, par 1, 4, 8 (et 16 pour les pistes et les pas).
+- **Boutons Step (nouveau en 1.3) :** passer les 16 boutons en Track Arm, Track Select, Track Mute, Clip Launch… d'un seul appui.
+- **Track Select (nouveau en 1.3) :** ouvrir l'écran sur la banque A, B, C ou D.
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Testé sur une seule machine (MPC Live III, MPC OS 3.11) : à utiliser à vos risques, après avoir enregistré votre projet. [Télécharger la version 1.0.2](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.2.tar.gz). L'installation est décrite plus haut, dans *Install*.
+Pour la MPC Live III sous MPC OS 3.11 uniquement, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. [Télécharger la version 1.3](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.3.tar.gz). L'installation est décrite plus haut, dans *Install*.

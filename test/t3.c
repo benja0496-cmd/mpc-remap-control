@@ -54,6 +54,9 @@ int main(int c,char**v){snd_rawmidi_open(&p,0,"hw:0,0,1",0);ctl=(int(*)(int,int,
  { extern int battement; heartbeat();MS(60);nout=0;
    chk("langue de depart : anglais",ctl(13,0,0,0)==1); ctl(14,0,0,0); chk("francais, dit au script",ctl(13,0,0,0)==0&&nout==1&&SEQ(0,113,0)); ctl(14,0,0,0); chk("deja francais",!nout);
    battement=1;heartbeat();MS(60);chk("script qui demande la langue",nout==1&&SEQ(0,113,0));battement=127;heartbeat();MS(60);chk("script qui la connait",!nout); }
+ { heartbeat();MS(60); ctl(2,9,0,921); nout=0; key(0x0c,127); MS(100); chk("track select B, tenu",nout==2&&SEQ(0,111,7)&&SEQ(1,110,25)); key(0x0c,0); MS(20); chk("relache",nout==1&&SEQ(0,114,0));
+   key(0x0c,127);key(0x0c,0);MS(20); chk("appui court",nout==3&&SEQ(2,114,0)); ctl(2,9,0,0); ctl(2,9,2,923); key(0x0c,127); MS(600); chk("appui long D",nout==2&&SEQ(1,110,27)); key(0x0c,0); chk("appui long relache",nout==1&&SEQ(0,114,0));
+   ctl(2,9,2,0); ctl(2,9,0,3); key(0x0c,127);key(0x0c,0);MS(20); chk("autre fonction : pas de relache",nout==1); ctl(2,9,0,0); MS(700); heartbeat(); MS(60); nout=0; }
  ctl(2,10,0,50);ctl(2,6,1,1);ctl(2,7,0,98);ctl(2,8,0,162);
  ctl(6,0,0,0);chk("defaut bouton",ctl(1,0,0,0)==11);ctl(2,0,0,81);MS(700);
  puts(bad?"ECHECS":"MODULE OK");return bad;}

@@ -337,6 +337,10 @@ static int send_action(int a)
 enum { PAS_MS = 12 };
 static struct { uint16_t a[NE]; int n, k; long long next; } mac;
 
+static int tenu = -1;                       // bouton tenu qui garde l'ecran Track Select ouvert ; -1 : aucun
+enum { TSEL_A = 920, TSEL_D = 923 };
+static void garder(int i, int a) { tenu = a >= TSEL_A && a <= TSEL_D ? i : -1; }
+
 static int fire(int a)                      // verrou tenu
 {
     if (a < 2) return 0;
@@ -356,7 +360,7 @@ static int timers(long long t)
 #define NEXT(x) do { long long d_ = (x) - t; if (next < 0 || d_ < next) next = d_; } while (0)
     for (int i = 0; i < NB; i++) {
         if (bt[i].down && act[i][LONG] && !bt[i].fired_long && bt[i].press) {
-            if (t - bt[i].press >= LONG_MS) { bt[i].fired_long = 1; bt[i].pending = 0; fire(act[i][LONG]); bt[i].press = 0; }
+            if (t - bt[i].press >= LONG_MS) { bt[i].fired_long = 1; bt[i].pending = 0; garder(i, act[i][LONG]); fire(act[i][LONG]); bt[i].press = 0; }
             else NEXT(bt[i].press + LONG_MS);
         }
         if (bt[i].pending && !bt[i].down) {
@@ -444,6 +448,7 @@ static uint8_t press(int i, uint8_t vel)    // verrou tenu ; rend la velocite a 
     if (st.shift) {
         if (a[SHIFT] == 0) return vel;
         if (a[SHIFT] == 1) return 0;
+        garder(i, a[SHIFT]);
         return alive && fire(a[SHIFT]) >= 0 ? 0 : vel;
     }
     if (!(a[APPUI] | a[DOUBLE] | a[LONG])) return vel;
@@ -455,18 +460,20 @@ static uint8_t press(int i, uint8_t vel)    // verrou tenu ; rend la velocite a 
     if (second) {
         bt[i].pending = 0;
         bt[i].press = 0;                    // ni long, ni triple
+        garder(i, a[DOUBLE]);
         fire(a[DOUBLE]);
         return 0;
     }
     bt[i].press = t;
     if (a[APPUI] == 0) return vel;          // fonction d'origine, tout de suite
     if (a[LONG]) bt[i].pending = 1;         // decide au relachement
-    else fire(a[APPUI]);
+    else { garder(i, a[APPUI]); fire(a[APPUI]); }
     return 0;
 }
 
 static void released(int i)                 // verrou tenu
 {
+    if (tenu == i) { tenu = -1; send_cc(114, 0); }   // relache : le script ferme Track Select
     if (!bt[i].down) return;
     bt[i].down = 0;
     if (!bt[i].pending) return;

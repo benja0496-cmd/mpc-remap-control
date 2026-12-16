@@ -158,8 +158,8 @@ for LG in (0,1):
         im=Image.new("RGB",(1280,628),BG); piste=k in (spec.AFF_PISTE,spec.AFF_BUS)
         text(im,(32,66 if piste else 46),titre,"Regular" if piste else "SemiBold",26 if piste else 34,MUT if piste else TXT)
         for i,t in ((i,x[0]) for i,x in enumerate(rep_) if x): button("_q.png",CQ(i)[2],CQ(i)[3],KEY,LINE,t,size=32); c=Image.open(OUT+"/_q.png"); im.paste(c,CQ(i)[:2],c)
-        NOTE={spec.P_PREC:"p",spec.P_SUIV:"p",spec.S_PREV:"s",spec.S_NEXT:"s"}.get(k)
-        for y,(t,c) in enumerate({"s":[("Pour toujours retomber au même endroit",TXT),("Quand les 16 boutons du haut montrent tes pistes, leur nombre doit être un multiple du saut.",MUT),
+        NOTE={spec.P_PREC:"p",spec.P_SUIV:"p",spec.S_PREV:"s",spec.S_NEXT:"s",spec.TSEL:"t"}.get(k)
+        for y,(t,c) in enumerate({"t":[("Deux façons de l'utiliser",TXT),("Bouton maintenu : l'écran reste ouvert tant que tu tiens le bouton.",MUT),("Appui court : il reste ouvert jusqu'au choix d'une piste, ou 4 secondes.",MUT)],"s":[("Pour toujours retomber au même endroit",TXT),("Quand les 16 boutons du haut montrent tes pistes, leur nombre doit être un multiple du saut.",MUT),
             ("Exemple pour x16 : 16, 32 ou 48 pistes. S'il en manque, ajoute des pistes vides à la fin du projet.",MUT)],
           "p":[("Au bout du projet",TXT),("Le saut s'arrête sur la première ou la dernière piste. Le retour peut alors tomber ailleurs.",MUT),
             ("Exemple avec 27 pistes, en x16 : piste 1, 17, 27, puis retour sur 11.",MUT)]}.get(NOTE,[])): text(im,(32,290+y*42),t,"SemiBold" if y==0 else "Regular",27 if y==0 else 25,c)

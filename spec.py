@@ -21,6 +21,12 @@ ACTIONS+=[(6,"Première piste"),(7,"Dernière piste"),
 # Deplacement de la case choisie dans la matrice de clips : 900 + 4 x sens + (0 x1, 1 x4, 2 x8)
 SENS=["haut","bas","gauche","droite"]
 ACTIONS+=[(900+4*d+k,"Matrice "+s+f) for d,s in enumerate(SENS) for k,f in enumerate((""," x4"," x8"))]
+# Ecran Track Select (pads = pistes), ouvert sur une banque : tenu tant que le bouton est tenu
+BANQUES="ABCD"
+ACTIONS+=[(920+i,"Track Select "+b) for i,b in enumerate(BANQUES)]
+# Mode des 16 boutons Step (Set tenu + bouton 1 a 16) : 929 + numero. Le 15 (Visuals) n'est pas propose : 15 cases par question.
+MODES_STEP=["Drum Seq","Note Seq","Step Edit","Note Length","Last Step","Automation","Clip Launch","Row Launch","Track Select","Track Arm","Track Mute","Pad Mute","Next Seq","Q-Link Pad Grid",None,"Edit Actions"]
+ACTIONS+=[(930+i,"Boutons Step > "+m) for i,m in enumerate(MODES_STEP) if m]
 NM,NE=8,4   # macros, etapes par macro
 ACTIONS+=[(97+i,"Macro %d"%(i+1)) for i in range(NM)]
 AFF=["Plugin","Effet 1","Effet 2","Effet 3","Effet 4"]
@@ -37,7 +43,7 @@ NOM=dict(ACTIONS)
 # Questions : titre, reponses (libelle, valeur), question precedente (None : la liste).
 # Valeur : action ; 1000+q : question q ; 2000+b : sortie b, puis question AFF_BUS. Pour AFF_PISTE et AFF_BUS, c'est le numero d'affichage.
 NQ=15; PAGES=["Volume","Pan / Volume","Send","Effets","Entrée / Sortie"]; Q=lambda n:1000+n
-MIXER,PISTE,STEP,P_PREC,P_SUIV,S_PREV,S_NEXT,SUBMIX,RETURN,SORTIE,AFF_PISTE,AFF_BUS,MATRICE,M_HAUT,M_BAS,M_GAUCHE,M_DROITE=range(17)
+MIXER,PISTE,STEP,P_PREC,P_SUIV,S_PREV,S_NEXT,SUBMIX,RETURN,SORTIE,AFF_PISTE,AFF_BUS,MATRICE,M_HAUT,M_BAS,M_GAUCHE,M_DROITE,TSEL,MSTEP=range(19)
 fois=lambda l:list(zip(FOIS,l))
 QUESTIONS=[("Mixer : quelle page veux-tu afficher ?",[("Volume",35),("Pan / Volume",36),("Send",37),("Effets",38),("Entrée / Sortie",39),("La dernière utilisée",12)],None),
 ("Piste : dans quel sens ?",[("Précédente",Q(P_PREC)),("Suivante",Q(P_SUIV))],None),("Step : dans quel sens ?",[("Step Prev",Q(S_PREV)),("Step Next",Q(S_NEXT))],None),
@@ -48,6 +54,8 @@ QUESTIONS=[("Mixer : quelle page veux-tu afficher ?",[("Volume",35),("Pan / Volu
 ("Que veux-tu afficher ?",[("Juste l'afficher",0),None,None,None,None]+[(t,1 if v==1 else 10+v) for v,t in enumerate(PAGES)]+[("Effet %d"%i,1+i) for i in range(1,5)],None)]
 QUESTIONS+=[("Matrice : dans quel sens ?",[(s.capitalize(),Q(M_HAUT+d)) for d,s in enumerate(SENS)],None)]
 QUESTIONS+=[("Matrice, %s : de combien de cases ?"%s,[(f,900+4*d+k) for k,f in enumerate(("x1","x4","x8"))],MATRICE) for d,s in enumerate(SENS)]
+QUESTIONS+=[("Track Select : quelle banque ?",[("%s (%d-%d)"%(b,16*i+1,16*i+16),920+i) for i,b in enumerate(BANQUES)],None)]
+QUESTIONS+=[("Boutons Step : quel mode ?",[(m,930+i) for i,m in enumerate(MODES_STEP) if m],None)]
 assert all(len(r)<=NQ for _,r,_ in QUESTIONS)
 V=lambda n:10+VUES.index(n)
 # reglages de la v2 : appui, double, long, shift
@@ -59,10 +67,10 @@ LISTES=["Fermée","Boutons"]+GESTES+["Étape %d"%(i+1) for i in range(NE)]
 ONGLETS=["Vues","Déplacement","Pistes","Macros"]
 def onglet(i): return 3 if 97<=i<128 else 1 if i>=900 else 2 if i>=128 or 65<=i<97 or i in (58,60,61,62,63,64) else 0 if i<2 or 10<=i<40 else 1
 # Case k de chaque onglet -> action ou question (1000+q). NC cases au plus, puis Origine, Rien, "aucun".
-MENU={Q(MIXER):"Mixer…",Q(PISTE):"Piste…",Q(STEP):"Step…",Q(MATRICE):"Matrice…",Q(SUBMIX):"Submix…",Q(RETURN):"Return…",Q(SORTIE):"Master…"}
+MENU={Q(MIXER):"Mixer…",Q(PISTE):"Piste…",Q(STEP):"Step…",Q(MATRICE):"Matrice…",Q(TSEL):"Track Select…",Q(MSTEP):"Boutons Step…",Q(SUBMIX):"Submix…",Q(RETURN):"Return…",Q(SORTIE):"Master…"}
 nom=lambda a:MENU.get(a) or NOM[a].replace("Vue ","")
 CASES=[[(a,nom(a)) for a in [Q(MIXER)]+[10+i for i,v in enumerate(VUES) if v!="Track Mixer"]],
- [(a,nom(a)) for a in (Q(PISTE),Q(STEP),Q(MATRICE),6,7,42,43,50,51,52,53)],[(a,nom(a)) for a in list(range(65,97))+[Q(SUBMIX),Q(RETURN),Q(SORTIE)]],[(97+i,nom(97+i)) for i in range(NM)]]
+ [(a,nom(a)) for a in (Q(PISTE),Q(STEP),Q(MATRICE),Q(TSEL),Q(MSTEP),6,7,42,43,50,51,52,53)],[(a,nom(a)) for a in list(range(65,97))+[Q(SUBMIX),Q(RETURN),Q(SORTIE)]],[(97+i,nom(97+i)) for i in range(NM)]]
 NC=35; assert max(len(c) for c in CASES)<=NC
 assert len({n for _,n in BOUTONS})==len(BOUTONS) and all(i<1000 for i,_ in ACTIONS)
 # ---- anglais : phrases entieres, puis morceaux. Tout texte francais oublie arrete la fabrication.
@@ -89,9 +97,12 @@ EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retou
 "Pour toujours retomber au même endroit":"To always land in the same place",
 "Quand les 16 boutons du haut montrent tes pistes, leur nombre doit être un multiple du saut.":"When the 16 top buttons show your tracks, their number must be a multiple of the jump.",
 "Exemple pour x16 : 16, 32 ou 48 pistes. S'il en manque, ajoute des pistes vides à la fin du projet.":"For x16: 16, 32 or 48 tracks. If some are missing, add empty tracks at the end of the project.",
+"Boutons Step : quel mode ?":"Step buttons: which mode?","Boutons Step…":"Step buttons…","Track Select : quelle banque ?":"Track Select: which bank?","Deux façons de l'utiliser":"Two ways to use it",
+"Bouton maintenu : l'écran reste ouvert tant que tu tiens le bouton.":"Hold the button: the screen stays open for as long as you hold it.",
+"Appui court : il reste ouvert jusqu'au choix d'une piste, ou 4 secondes.":"Short press: it stays open until you pick a track, or for 4 seconds.",
 "Au bout du projet":"At the end of the project","Le saut s'arrête sur la première ou la dernière piste. Le retour peut alors tomber ailleurs.":"The jump stops on the first or last track. Coming back can then land elsewhere.",
 "Exemple avec 27 pistes, en x16 : piste 1, 17, 27, puis retour sur 11.":"Example with 27 tracks, x16: track 1, 17, 27, then back to 11."}
-MOTS=[("Matrice, haut : de combien de cases ?","Matrix, up: how many cells?"),("Matrice, bas : de combien de cases ?","Matrix, down: how many cells?"),("Matrice, gauche : de combien de cases ?","Matrix, left: how many cells?"),("Matrice, droite : de combien de cases ?","Matrix, right: how many cells?"),
+MOTS=[("Boutons Step >","Step buttons >"),("Matrice, haut : de combien de cases ?","Matrix, up: how many cells?"),("Matrice, bas : de combien de cases ?","Matrix, down: how many cells?"),("Matrice, gauche : de combien de cases ?","Matrix, left: how many cells?"),("Matrice, droite : de combien de cases ?","Matrix, right: how many cells?"),
 ("Matrice haut","Matrix up"),("Matrice bas","Matrix down"),("Matrice gauche","Matrix left"),("Matrice droite","Matrix right"),
 ("Piste précédente","Previous track"),("Piste suivante","Next track"),("Première piste","First track"),("Dernière piste","Last track"),("Preset précédent","Previous preset"),("Preset suivant","Next preset"),
 ("Métronome","Metronome"),("Entrée/Sortie","I/O"),("Effets","Effects"),("> Send","> Sends"),("Effet ","Effect "),("Piste ","Track "),("Vue ",""),("Flèche ","Arrow "),("Moins -","Minus -"),
