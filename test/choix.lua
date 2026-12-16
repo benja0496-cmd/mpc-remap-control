@@ -1,5 +1,5 @@
 -- Track Select : touche tenue, banque, fermeture
-local PK="pkg/mpc_remap_control_v1.3/boutonsPistes.lua"; local bad=0
+local PK="pkg/mpc_remap_control_v1.4/boutonsPistes.lua"; local bad=0
 local function sim(o)
   local W={log={},i=3,pop="No Popup",now=0,pend={},msg=""}; local function L(x) W.log[#W.log+1]=x end
   local function dans(k,f) W.pend[#W.pend+1]={W.now+k,f} end

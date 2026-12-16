@@ -1,11 +1,11 @@
 #!/bin/sh
-# Builds everything into pkg/mpc_remap_control_v1.3 and makes mpc_remap_control_v1.3.tar.gz.
+# Builds everything into pkg/mpc_remap_control_v1.4 and makes mpc_remap_control_v1.4.tar.gz.
 # Needs: python3 + Pillow, aarch64-linux-gnu-gcc, and inMusic's MPC Plugin SDK:
 #   git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk sdk
 #   MPC_SDK=$PWD/sdk sh build.sh
 set -e
 # MPC silently skips a controller script whose scriptVersion is not exactly 1.0 (it is the interface version, not ours).
-grep -qx "scriptVersion=1.0" "$(dirname "$0")/pkg/mpc_remap_control_v1.3/boutonsPistes.ini" || { echo "boutonsPistes.ini: scriptVersion must be 1.0"; exit 1; }
+grep -qx "scriptVersion=1.0" "$(dirname "$0")/pkg/mpc_remap_control_v1.4/boutonsPistes.ini" || { echo "boutonsPistes.ini: scriptVersion must be 1.0"; exit 1; }
 cd "$(dirname "$0")"
 : "${MPC_SDK:?set MPC_SDK to the folder of the MPC Plugin SDK}"
 export MPC_SDK
@@ -17,10 +17,10 @@ cp plugin/src/Boutons.cpp table.h "$MPC_SDK/plugins/Boutons/src/"
 python3 skin.py                                   # draws the screens
 (cd "$MPC_SDK" && python3 tools/build.py plugins/Boutons)
 aarch64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-const-variable -fPIC -shared \
-  -fvisibility=hidden -Wl,-z,defs -o pkg/mpc_remap_control_v1.3/boutons_pistes.so boutons4.c
-aarch64-linux-gnu-strip pkg/mpc_remap_control_v1.3/boutons_pistes.so
-rm -rf "./pkg/mpc_remap_control_v1.3/$OUT"
-cp -r "$MPC_SDK/plugins/Boutons/build/$OUT" pkg/mpc_remap_control_v1.3/
-cp LICENSE pkg/mpc_remap_control_v1.3/
-tar czf mpc_remap_control_v1.3.tar.gz -C pkg mpc_remap_control_v1.3
-echo "Done: mpc_remap_control_v1.3.tar.gz"
+  -fvisibility=hidden -Wl,-z,defs -o pkg/mpc_remap_control_v1.4/boutons_pistes.so boutons4.c
+aarch64-linux-gnu-strip pkg/mpc_remap_control_v1.4/boutons_pistes.so
+rm -rf "./pkg/mpc_remap_control_v1.4/$OUT"
+cp -r "$MPC_SDK/plugins/Boutons/build/$OUT" pkg/mpc_remap_control_v1.4/
+cp LICENSE pkg/mpc_remap_control_v1.4/
+tar czf mpc_remap_control_v1.4.tar.gz -C pkg mpc_remap_control_v1.4
+echo "Done: mpc_remap_control_v1.4.tar.gz"
