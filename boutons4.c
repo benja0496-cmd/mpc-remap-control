@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
@@ -106,6 +107,7 @@ static int script_alive(void)
 enum { APPUI, DOUBLE, LONG, SHIFT };
 static pthread_mutex_t mtx;
 static pthread_once_t init_once = PTHREAD_ONCE_INIT;
+static int inerte;                       // version catalogue : un autre exemplaire du module est deja charge
 static uint16_t act[NB][4], macro[NM][NE];
 static int8_t by_note[128];
 static int enabled = 1, dirty, langue = 1;   // langue de l'ecran : 0 francais, 1 anglais
@@ -180,6 +182,7 @@ static void save_conf(void)                 // sans le verrou ; ecriture complet
     if (bad || rename(tmp, conf)) { unlink(tmp); logf_("ERREUR reglages non enregistres"); }
 }
 
+EXPORT int bp_ctl(int op, int a, int b, int c);
 static void init(void)
 {
     pthread_mutexattr_t a;
@@ -196,6 +199,88 @@ static void init(void)
         load_conf();
     }
 }
+
+#ifdef CATALOGUE
+// Paquet Open MPC (installateur standard) : il ne pose que le dossier du module. Le module met donc lui-meme son script Lua
+// dans MPC Documents/Devices au demarrage de MPC, et reprend les reglages d'une installation precedente.
+static int lire(const char *p, char **b, size_t *n)
+{
+    FILE *f = fopen(p, "re");
+    if (!f) return 0;
+    *b = NULL; *n = 0;
+    char t[4096];
+    size_t k;
+    while ((k = fread(t, 1, sizeof t, f)) > 0) {
+        char *q = *n + k < 1u << 20 ? realloc(*b, *n + k) : NULL;
+        if (!q) { free(*b); *b = NULL; fclose(f); return 0; }
+        memcpy(q + *n, t, k);
+        *b = q; *n += k;
+    }
+    int ok = !ferror(f) && *n;
+    fclose(f);
+    if (!ok) { free(*b); *b = NULL; }
+    return ok;
+}
+
+static int copier(const char *de, const char *vers)   // 1 : copie ; 0 : deja pareil ; -1 : impossible
+{
+    char *a = NULL, *b = NULL, tmp[700];
+    size_t na = 0, nb = 0;
+    if (!lire(de, &a, &na)) return -1;
+    int pareil = lire(vers, &b, &nb) && na == nb && !memcmp(a, b, na), r = pareil ? 0 : -1;
+    free(b);
+    if (!pareil) {
+        snprintf(tmp, sizeof tmp, "%s.new", vers);
+        FILE *f = fopen(tmp, "we");
+        if (f) {
+            int bad = fwrite(a, 1, na, f) != na || fflush(f) || fsync(fileno(f));
+            bad |= fclose(f) != 0;
+            if (bad || rename(tmp, vers)) unlink(tmp); else r = 1;
+        }
+    }
+    free(a);
+    return r;
+}
+
+__attribute__((constructor)) static void preparer(void)
+{
+    char exe[256], dos[400], de[600], vers[600];
+    ssize_t k = readlink("/proc/self/exe", exe, sizeof exe - 1);
+    if (k <= 0) return;
+    exe[k] = 0;
+    const char *nom = strrchr(exe, '/');
+    if (strcmp(nom ? nom + 1 : exe, "MPC")) return;
+    Dl_info d, o;
+    if (!dladdr((void *)init, &d) || !d.dli_fname || !strrchr(d.dli_fname, '/')) return;
+    void *premier = dlsym(RTLD_DEFAULT, "bp_ctl");
+    if (premier && dladdr(premier, &o) && o.dli_fbase != d.dli_fbase) {
+        inerte = 1;
+        logf_("un autre exemplaire est deja charge : celui-ci ne fait rien");
+        return;
+    }
+    snprintf(dos, sizeof dos, "%.*s", (int)(strrchr(d.dli_fname, '/') - d.dli_fname), d.dli_fname);
+    snprintf(vers, sizeof vers, "%s/boutons.conf", dos);
+    static const char *const anciens[] = { "/data/mpc-addins/boutons-pistes/boutons.conf", "/data/boutons-sauvegarde/boutons.conf" };
+    for (int i = 0; i < 2 && access(vers, F_OK); i++) if (copier(anciens[i], vers) == 1) logf_("reglages repris de %s", anciens[i]);
+    static const char *const disques[] = { "/nvme", "/sdcard", "/storage" };
+    for (int i = 0; i < 3; i++) {
+        snprintf(vers, sizeof vers, "%s/MPC Documents/Devices", disques[i]);
+        if (access(vers, W_OK)) continue;
+        strcat(vers, "/BoutonsPistes");
+        if (mkdir(vers, 0755) && errno != EEXIST) { logf_("ERREUR dossier du script non cree"); return; }
+        static const char *const f[] = { "boutonsPistes.lua", "boutonsPistes.ini" };
+        for (int j = 0; j < 2; j++) {
+            char v[700];
+            snprintf(de, sizeof de, "%s/%s", dos, f[j]);
+            snprintf(v, sizeof v, "%s/%s", vers, f[j]);
+            int r = copier(de, v);
+            if (r) logf_(r > 0 ? "script mis a jour : %s" : "ERREUR script non copie : %s", v);
+        }
+        return;
+    }
+    logf_("ERREUR dossier MPC Documents/Devices introuvable");
+}
+#endif
 
 static void kick(void) { if (wake[1] >= 0 && write(wake[1], "", 1) < 0) { /* plein : reveil deja demande */ } }
 
@@ -452,7 +537,7 @@ EXPORT int snd_rawmidi_open(snd_rawmidi_t **in, snd_rawmidi_t **out, const char 
     pthread_once(&once, load);
     if (!R.open) return -ENOSYS;
     int r = R.open(in, out, name, mode);
-    if (r >= 0 && in && *in && is_private(*in)) {
+    if (!inerte && r >= 0 && in && *in && is_private(*in)) {
         pthread_once(&init_once, init);
         memset(&st, 0, sizeof st);
         pthread_once(&seq_once, seq_start);

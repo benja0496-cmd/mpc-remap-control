@@ -31,7 +31,7 @@ Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped. Setting
 
 Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It will not install on anything else.
 
-- Most functions are confirmed working there. The clip matrix moves, the English screen and the new plugin name passed the simulations but have no device report yet.
+- Version 1.0 is confirmed working there by its author. Reports from other Live III owners are welcome: open an [issue](../../issues).
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
 **Use it at your own risk.** It loads a library into the MPC program and needs root access. It is not made or supported by Akai / inMusic. Save your project first: the installer restarts the MPC program.
@@ -74,6 +74,7 @@ git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk sdk
 MPC_SDK=$PWD/sdk sh build.sh              # needs python3 + Pillow and aarch64-linux-gnu-gcc
 lua5.4 test/t3.lua; lua5.4 test/t12.lua; lua5.4 test/langue.lua   # script, against a simulated MPC
 bash test/run.sh                      # installer, in a simulated system (needs busybox)
+OPEN_MPC=<checkout of open-mpc/mpc-vst-plugins> sh catalog/build.sh 1.0.0   # packages in the Open MPC catalog format (not published yet)
 ```
 
 `test/t3.c`, `test/fake.c` and `test/host.cpp` test the module and the plugin under qemu-aarch64.

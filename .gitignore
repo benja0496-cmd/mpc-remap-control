@@ -5,3 +5,5 @@ __pycache__/
 vues.lua.txt
 *.o
 pkg/mpc_remap_control_v1.0/LICENSE
+/dist/
+/catalog/out/

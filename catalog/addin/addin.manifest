@@ -1,0 +1,6 @@
+ADDIN_ID=mpc-remap-control
+ADDIN_NAME="MPC Remap Control Core"
+ADDIN_SO=boutons_pistes.so
+ADDIN_CONF=""
+ADDIN_FILES="boutonsPistes.lua boutonsPistes.ini"
+ADDIN_DONE="Turn on Unverified Controller Scripts in Preferences > Enhancements, then set your buttons in the MPC Remap Control plugin."
