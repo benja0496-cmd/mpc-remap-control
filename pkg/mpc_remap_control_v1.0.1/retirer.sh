@@ -13,6 +13,11 @@ rm -f "$DD/95-boutons-pistes.conf" "$D/boutonsPistes.ini" "$D/boutonsPistes.lua"
 if [ -f "$SAVE/remettre_remap.sh" ]; then sh "$SAVE/remettre_remap.sh" && echo "Ancien script remapVues remis."; fi
 mkdir -p "$SAVE"
 cp /data/mpc-addins/boutons-pistes/boutons.conf "$SAVE/" 2>/dev/null   # reglages gardes pour une reinstallation
-rm -rf /data/mpc-addins/boutons-pistes /data/boutons_pistes "/nvme/VST2 Plugins/ABRACADABJA - VST - MPC Remap Control" "/nvme/VST2 Plugins/AA Utility - VST - Boutons" "/nvme/VST2 Plugins/Perso - VST - Boutons"
+rm -rf /data/mpc-addins/boutons-pistes /data/boutons_pistes
+for d in /nvme /storage /sdcard /media/*; do for n in "VST2 Plugins" Synths; do
+  for p in "ABRACADABJA - VST - MPC Remap Control" "AA Utility - VST - Boutons" "Perso - VST - Boutons"; do
+    if [ -d "$d/$n/$p" ]; then rm -rf "${d:?}/$n/$p"; fi
+  done
+done; done
 systemctl daemon-reload
 systemctl restart acvs && echo "Retire. MPC redemarre."

@@ -32,7 +32,7 @@ local function mpcSim(o)
     engineMode=setmetatable({RequestModeChange=function(m) L("vue "..m); if not (o.refus and m=="Track Mixer") then dans(1,function() W.mode=m end) end end},{__index=function(_,k) if k=="CurrentMode" then return {value=W.mode} elseif k=="CurrentPopup" and not o.popnil then return {value=W.pop} end end})}
   boutonsPistes={midiOut={SendMIDICC=function()end},mappings={script={AddCCToScript=function()end}},timer={Start=function()end}}
   W.voir=function() if not o.suit then return end; for k,v in ipairs(vue) do if v==W.i then local x=(k-1)*160; if x<W.off then W.off=x elseif x+160>W.off+1280 then W.off=x-1120 end end end end
-  local pr=print; print=function() end; dofile("pkg/mpc_remap_control_v1.0/boutonsPistes.lua"); boutonsPistes.OnLoad(); print=pr
+  local pr=print; print=function() end; dofile("pkg/mpc_remap_control_v1.0.1/boutonsPistes.lua"); boutonsPistes.OnLoad(); print=pr
   W.tick=function(k) print=function(...) if o.v then pr(...) end end; for _=1,k do W.now=W.now+1; local r={}; for _,e in ipairs(W.pend) do if e[1]<=W.now then e[2]() else r[#r+1]=e end end; W.pend=r; boutonsPistes.HandleTimer() end print=pr end
   W.act=function(a) print=function()end; if a>=128 then boutonsPistes.HandleMIDICC(15,111,a//128) end boutonsPistes.HandleMIDICC(15,110,a%128); print=pr end
   W.macro=function(t) boutonsPistes.HandleMIDICC(15,112,#t); for _,a in ipairs(t) do W.act(a) end end

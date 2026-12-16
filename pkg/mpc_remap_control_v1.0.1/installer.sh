@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control 1.0 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 1.0.1 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -10,11 +10,18 @@ SAVE=/data/boutons-sauvegarde
 T=$SAVE/avant
 DD=/run/systemd/system/acvs.service.d
 DEV="/nvme/MPC Documents/Devices"
-VST="/nvme/VST2 Plugins"
 PL="ABRACADABJA - VST - MPC Remap Control"
 PL1="Perso - VST - Boutons"         # ancien nom
 PL2="AA Utility - VST - Boutons"    # ancien nom
 LOG=/tmp/boutons_pistes.log
+# Dossier des plugins : celui qui contient deja ce plugin, sinon le premier "VST2 Plugins" trouve (disques internes, puis SSD,
+# carte ou cle), sinon /nvme/VST2 Plugins, cree ici.
+VST=""
+for d in /nvme /storage /sdcard /media/*; do for n in "VST2 Plugins" Synths; do for p in "$PL" "$PL2" "$PL1"; do
+  if [ -z "$VST" ] && [ -d "$d/$n/$p" ]; then VST="$d/$n"; fi
+done; done; done
+for d in /nvme /storage /sdcard /media/*; do if [ -z "$VST" ] && [ -d "$d/VST2 Plugins" ]; then VST="$d/VST2 Plugins"; fi; done
+[ -n "$VST" ] || VST="/nvme/VST2 Plugins"
 stop() { echo "ARRET / STOPPED : $1"; exit 1; }
 mpcpid() { p=$(pidof MPC 2>/dev/null | cut -d' ' -f1); [ -n "$p" ] || p=$(systemctl show acvs -p MainPID | sed 's/.*=//'); [ "$p" = 0 ] || echo "$p"; }
 remettre() {   # l'etat sauvegarde dans $T
@@ -41,8 +48,9 @@ annuler() {
 }
 [ "$(uname -m)" = aarch64 ] || stop "cette version est pour MPC Gen2 (64 bits)"
 [ -d "$DEV" ] || stop "dossier introuvable : $DEV"
-[ -d "$VST" ] || stop "dossier des plugins introuvable : $VST"
 grep -q "MPC LIVE III" /proc/asound/cards || stop "ce n'est pas une MPC Live III"
+mkdir -p "$VST" || stop "impossible de creer / cannot create : $VST"
+echo "Dossier des plugins / plugin folder : $VST"
 chmod 755 boutons_pistes.so
 LD_PRELOAD=$PWD/boutons_pistes.so /bin/true 2>/tmp/bp.err || stop "le module ne se charge pas"
 [ ! -s /tmp/bp.err ] || { cat /tmp/bp.err; stop "le module ne se charge pas"; }
@@ -97,7 +105,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.0 est active. / RESULT: version 1.0 is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.0.1 est active. / RESULT: version 1.0.1 is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
 if [ -f "$DEV/Addin Restore/addin_restore.lua" ]; then echo "PERMANENT : oui / yes (Addin Restore)"
 else echo "PERMANENT : pas encore, il manque le patch MPC Add-Ins (Addin Restore). / Not yet: install Addin Restore to keep it after a reboot."; fi
