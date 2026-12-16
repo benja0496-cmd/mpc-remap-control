@@ -1,5 +1,5 @@
 #!/bin/sh
-# Retire les boutons v19 et le plugin, remet l'ancien script remapVues et relance MPC. Les autres modules restent.
+# Retire les boutons et le plugin, remet l'ancien script remapVues et relance MPC. Les autres modules restent.
 SO=/data/mpc-addins/boutons-pistes/boutons_pistes.so
 DD=/run/systemd/system/acvs.service.d
 C=$DD/90-mpc-addins.conf

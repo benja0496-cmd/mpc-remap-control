@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control v19 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 1.0 : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -12,8 +12,8 @@ DD=/run/systemd/system/acvs.service.d
 DEV="/nvme/MPC Documents/Devices"
 VST="/nvme/VST2 Plugins"
 PL="ABRACADABJA - VST - MPC Remap Control"
-PL1="Perso - VST - Boutons"         # ancien nom, jusqu'a la v13
-PL2="AA Utility - VST - Boutons"    # ancien nom, v15 a v18
+PL1="Perso - VST - Boutons"         # ancien nom
+PL2="AA Utility - VST - Boutons"    # ancien nom
 LOG=/tmp/boutons_pistes.log
 stop() { echo "ARRET / STOPPED : $1"; exit 1; }
 mpcpid() { p=$(pidof MPC 2>/dev/null | cut -d' ' -f1); [ -n "$p" ] || p=$(systemctl show acvs -p MainPID | sed 's/.*=//'); [ "$p" = 0 ] || echo "$p"; }
@@ -97,7 +97,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la v19 est active. / RESULT: v19 is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.0 est active. / RESULT: version 1.0 is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
 if [ -f "$DEV/Addin Restore/addin_restore.lua" ]; then echo "PERMANENT : oui / yes (Addin Restore)"
 else echo "PERMANENT : pas encore, il manque le patch MPC Add-Ins (Addin Restore). / Not yet: install Addin Restore to keep it after a reboot."; fi

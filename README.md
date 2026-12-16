@@ -4,7 +4,7 @@
 
 Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
 
-**[⬇ Download v19](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v19.tar.gz)** for MPC Live III, MPC OS 3.11 ([install steps](#install)).
+**[⬇ Download 1.0](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.tar.gz)** for MPC Live III, MPC OS 3.11 ([install steps](#install)).
 
 By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
@@ -31,7 +31,7 @@ Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped. Setting
 
 Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It will not install on anything else.
 
-- Version 17 is confirmed working there. The clip matrix moves (v18), the English screen and the new name (v19) passed the simulations but have no device report yet.
+- Most functions are confirmed working there. The clip matrix moves, the English screen and the new plugin name passed the simulations but have no device report yet.
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
 **Use it at your own risk.** It loads a library into the MPC program and needs root access. It is not made or supported by Akai / inMusic. Save your project first: the installer restarts the MPC program.
@@ -39,12 +39,12 @@ Tested on **one** device: an **MPC Live III (Gen2, 64-bit), MPC OS 3.11**. It wi
 ## Install
 
 1. On the MPC, in *Preferences > Enhancements*, turn on **Enable Enhancements**, **External Plugin Support**, **Unverified Controller Scripts** and **Developer Mode** (SSH).
-2. Download [`mpc_remap_control_v19.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v19.tar.gz).
+2. Download [`mpc_remap_control_v1.0.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.tar.gz).
 3. From a computer on the same network, with your MPC's address:
 
 ```sh
-scp mpc_remap_control_v19.tar.gz root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v19.tar.gz && sh mpc_remap_control_v19/installer.sh'
+scp mpc_remap_control_v1.0.tar.gz root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.0.tar.gz && sh mpc_remap_control_v1.0/installer.sh'
 ```
 
 The installer keeps other preloaded modules, watches the MPC program for 40 seconds and puts everything back if something fails.
@@ -97,4 +97,4 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Testé sur une seule machine (MPC Live III, MPC OS 3.11) : à utiliser à vos risques, après avoir enregistré votre projet. [Télécharger la v19](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v19.tar.gz). L'installation est décrite plus haut, dans *Install*.
+Testé sur une seule machine (MPC Live III, MPC OS 3.11) : à utiliser à vos risques, après avoir enregistré votre projet. [Télécharger la version 1.0](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.0.tar.gz). L'installation est décrite plus haut, dans *Install*.

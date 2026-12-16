@@ -15,8 +15,8 @@ rm -rf "$D/Remap" $DD/95* $Q/data/boutons_pistes; echo r > $Q/data/boutons-sauve
 printf "#!/bin/sh\n" > $Q/data/boutons-sauvegarde/remettre_remap.sh
 echo v2 > $Q/data/mpc-addins/boutons-pistes/boutons_pistes.so
 sed -i "s#modeslot.so#modeslot.so:$Q/data/mpc-addins/boutons-pistes/boutons_pistes.so#" $DD/90*
-mkdir -p "$Q/nvme/VST2 Plugins/AA Utility - VST - Boutons/VST"; echo v18 > "$Q/nvme/VST2 Plugins/AA Utility - VST - Boutons/VST/boutons-arm64.so"
-cp -r $ROOT/pkg/mpc_remap_control_v19 $Q/tmp/
-for f in installer retirer; do sed -i "s#/data/#$Q/data/#g; s#/run/systemd#$Q/run/systemd#g; s#/nvme/#$Q/nvme/#g; s#/tmp/#$Q/tmp/#g; s#/proc/asound/cards#$Q/cards#; s#\"/proc/#\"$Q/proc/#; s#^sleep .*#:#; s#\$(uname#\$($Q/bin/uname#; s#\$(pidof#\$($Q/bin/pidof#; s#LD_PRELOAD=\$PWD/boutons_pistes.so /bin/true#/bin/true#; s#systemctl #$Q/bin/systemctl #g" $Q/tmp/mpc_remap_control_v19/$f.sh; done
+mkdir -p "$Q/nvme/VST2 Plugins/AA Utility - VST - Boutons/VST"; echo ancien > "$Q/nvme/VST2 Plugins/AA Utility - VST - Boutons/VST/boutons-arm64.so"
+cp -r $ROOT/pkg/mpc_remap_control_v1.0 $Q/tmp/
+for f in installer retirer; do sed -i "s#/data/#$Q/data/#g; s#/run/systemd#$Q/run/systemd#g; s#/nvme/#$Q/nvme/#g; s#/tmp/#$Q/tmp/#g; s#/proc/asound/cards#$Q/cards#; s#\"/proc/#\"$Q/proc/#; s#^sleep .*#:#; s#\$(uname#\$($Q/bin/uname#; s#\$(pidof#\$($Q/bin/pidof#; s#LD_PRELOAD=\$PWD/boutons_pistes.so /bin/true#/bin/true#; s#systemctl #$Q/bin/systemctl #g" $Q/tmp/mpc_remap_control_v1.0/$f.sh; done
 etat() { (cd $Q; find nvme data run -type f ! -path '*sauvegarde/avant*' ! -path '*Skins/*' -exec md5sum {} + | sort -k2; cat $DD/*.conf | grep ^Env | sed "s#$Q##g"); }
 PATH=$Q/bin:$PATH

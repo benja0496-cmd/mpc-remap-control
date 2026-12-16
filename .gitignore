@@ -1,7 +1,7 @@
-/mpc_remap_control_v19.tar.gz
-pkg/mpc_remap_control_v19/boutons_pistes.so
-pkg/mpc_remap_control_v19/ABRACADABJA - VST - MPC Remap Control/
+/mpc_remap_control_v1.0.tar.gz
+pkg/mpc_remap_control_v1.0/boutons_pistes.so
+pkg/mpc_remap_control_v1.0/ABRACADABJA - VST - MPC Remap Control/
 __pycache__/
 vues.lua.txt
 *.o
-pkg/mpc_remap_control_v19/LICENSE
+pkg/mpc_remap_control_v1.0/LICENSE

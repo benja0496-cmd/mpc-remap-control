@@ -1,4 +1,4 @@
--- boutonsPistes v19 : execute les actions des boutons de la facade MPC Live III.
+-- boutonsPistes (MPC Remap Control 1.0) : execute les actions des boutons de la facade MPC Live III.
 -- Le module boutons_pistes.so reconnait les gestes et envoie le numero de l'action en CC 110 (canal 16) sur le port
 -- virtuel "Boutons Pistes" (CC 111 avant, pour les numeros de 128 et plus ; CC 112 : nombre d'etapes d'une macro). Les reglages se font dans le plugin "Boutons". Les numeros viennent de spec.py.
 
@@ -721,6 +721,6 @@ function boutonsPistes.OnLoad()
   print("[boutonsPistes] pret, pistes : " .. tostring(nombre()) .. ", courante : " .. tostring(index()))
   if not annonce then
     annonce = true
-    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control v19 : OK") end)
+    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.0 : OK") end)
   end
 end

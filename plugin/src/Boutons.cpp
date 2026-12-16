@@ -1,4 +1,4 @@
-// Boutons : ecran de reglage des boutons de facade (module boutons_pistes v12). Ne produit aucun son.
+// Boutons : ecran de reglage des boutons de facade (MPC Remap Control 1.0). Ne produit aucun son.
 // Les reglages vivent dans le module (boutons.conf) : le plugin les affiche et les change. Un projet recharge
 // n'ecrase donc jamais les reglages : apres un chargement, c'est toujours le module qui a raison.
 #include "mpc_plugin.h"

@@ -1,4 +1,4 @@
-// boutons_pistes v12 : module LD_PRELOAD pour MPC Live III (aarch64).
+// boutons_pistes (MPC Remap Control 1.0) : module LD_PRELOAD pour MPC Live III (aarch64).
 // Chaque bouton connu a 4 gestes (appui, double, long, Shift), chacun avec une action (table.h). Reglages dans
 // boutons.conf, a cote du module ; le plugin "Boutons" les change en direct par bp_ctl().
 // Une action part en CC 110 (numero ; CC 111 avant pour les numeros de 128 et plus) vers boutonsPistes.lua ; sans script, les boutons gardent leur fonction.
@@ -126,13 +126,13 @@ static void load_conf(void)
     if (!f) return;
     char line[128];
     int version = 3;
-    langue = 0;                            // reglages d'avant la v19 : l'ecran etait en francais
+    langue = 0;                            // reglages d'avant la version 1.0 : l'ecran etait en francais
     while (fgets(line, sizeof line, f)) {
         int n, a[4], on;
         if (sscanf(line, "version %d", &on) == 1) { version = on; continue; }
         if (sscanf(line, "langue %d", &on) == 1) { langue = on == 1; continue; }
         if (sscanf(line, "actif %d", &on) == 1) { enabled = on != 0; continue; }
-        if (!strncmp(line, "macro ", 6)) {              // jusqu'a la v15 : 8 etapes ; on garde les premieres, dans l'ordre
+        if (!strncmp(line, "macro ", 6)) {              // anciens reglages : 8 etapes ; on garde les premieres, dans l'ordre
             enum { VIEUX = 8 };
             char *p = line + 6;
             int e[VIEUX] = { 0 }, trop = 0, k = (int)strtol(p, &p, 10) - 1;
