@@ -34,7 +34,7 @@ Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped. Setting
 
 For the **MPC Live III (Gen2, 64-bit), MPC OS 3.11** only. It will not install on anything else.
 
-- Version 1.3 is confirmed working by its author on one MPC Live III. A second Live III owner reported version 1.0.2 working. More reports from other Live III owners are welcome: open an [issue](../../issues).
+- Version 1.3 is reported working on two MPC Live III: the author's and another owner's. More reports are welcome: open an [issue](../../issues).
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
 **Use it at your own risk.** It loads a library into the MPC program and needs root access. It is not made or supported by Akai / inMusic. Save your project first: the installer restarts the MPC program.
