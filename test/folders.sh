@@ -1,5 +1,5 @@
 # Where the installer puts the plugin: no folder at all, an external drive, a copy already in Synths.
-ROOT=$(cd "$(dirname "$0")/.." && pwd); PK=mpc_remap_control_v1.4
+ROOT=$(cd "$(dirname "$0")/.." && pwd); PK=mpc_remap_control_v1.5
 for cas in none external synths; do
   . "$ROOT/test/simu.sh"; rm -rf "$Q/nvme/VST2 Plugins"
   case $cas in external) mkdir -p "$Q/media/My SSD/VST2 Plugins";; synths) mkdir -p "$Q/nvme/Synths/ABRACADABJA - VST - MPC Remap Control" "$Q/media/SD/VST2 Plugins";; esac

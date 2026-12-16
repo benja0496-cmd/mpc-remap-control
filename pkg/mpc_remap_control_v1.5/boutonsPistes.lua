@@ -640,7 +640,9 @@ local function lacherSet()
 end
 
 -- Last Step ouvre une fenetre avec un bouton Close : elle se ferme seule apres 3 s (ou a l'action suivante).
+-- Une fois fermee, seule ou a la main, la MPC reprend le mode d'avant ; on passe alors en Drum Seq (sauf si une action suit).
 local DERNIER_PAS, TROIS_S = 5, 150
+local retour = nil          -- tick ou passer en Drum Seq
 local rappel = nil          -- { avant = fenetre d'avant, nom = fenetre apparue, fin = tick limite }
 
 local function fermerRappel()
@@ -655,8 +657,13 @@ local function avancerRappel()
   if not rappel or not rappel.fin then return end
   local f = fenetre()
   if rappel.nom then
-    if f ~= rappel.nom then rappel = nil                     -- deja fermee a la main
-    elseif ticks >= rappel.fin then fermerRappel() end
+    if f ~= rappel.nom then                                  -- deja fermee a la main
+      rappel = nil
+      if f == "" then retour = ticks + 15 end
+    elseif ticks >= rappel.fin then
+      fermerRappel()
+      retour = ticks + 15
+    end
   elseif f and f ~= "" and f ~= rappel.avant then
     rappel.nom, rappel.fin = f, ticks + TROIS_S
   elseif ticks >= rappel.fin then
@@ -665,18 +672,18 @@ local function avancerRappel()
   end
 end
 
-local function changerMode(n)
+local function changerMode(n, muet)
   local m = nomMode()
   if m and pareil(m, MODES_STEP[n]) then return end          -- deja dans ce mode
   if n == DERNIER_PAS then rappel = { avant = fenetre() } end
-  modeStep = { n = n, etape = 1, quand = ticks + 3, tient = true }
+  modeStep = { n = n, etape = 1, quand = ticks + 3, tient = true, muet = muet }
   local _, ok = essayer("tenir Set", function() mpc.controlSurface.stepSeqSet.Hold() end)
   if not ok then modeStep, rappel = nil, nil end
 end
 
 local function avancerMode()
   if not modeStep or ticks < modeStep.quand then return end
-  local e, n = modeStep.etape, modeStep.n
+  local e, n, muet = modeStep.etape, modeStep.n, modeStep.muet
   modeStep.etape, modeStep.quand = e + 1, ticks + (e == 3 and 10 or 3)
   if e == 1 then
     local _, ok = essayer("bouton Step " .. n, function() mpc.controlSurface.stepSequencer.Press(n) end)
@@ -687,7 +694,7 @@ local function avancerMode()
     modeStep = nil
     if rappel then rappel.fin = ticks + 50 end                 -- la fenetre a 1 s pour apparaitre
     local m = nomMode()
-    if m and not pareil(m, MODES_STEP[n]) then dire("Boutons Step : " .. m .. ", pas " .. MODES_STEP[n], "Step buttons: " .. m .. ", not " .. MODES_STEP[n]) end
+    if m and not muet and not pareil(m, MODES_STEP[n]) then dire("Boutons Step : " .. m .. ", pas " .. MODES_STEP[n], "Step buttons: " .. m .. ", not " .. MODES_STEP[n]) end
   end
 end
 
@@ -758,6 +765,7 @@ local function executer(a)
     modeStep = nil
   end
   fermerRappel()
+  retour = nil
   bus = nil                  -- un nouvel appui arrete une recherche en cours
   onglet = nil
   effet = nil
@@ -850,6 +858,10 @@ function boutonsPistes.HandleTimer()
   avancerChoix()
   avancerMode()
   avancerRappel()
+  if retour and ticks >= retour and not modeStep then
+    retour = nil
+    changerMode(1, true)
+  end
   avancerMacro()
 end
 
@@ -863,6 +875,6 @@ function boutonsPistes.OnLoad()
   print("[boutonsPistes] pret, pistes : " .. tostring(nombre()) .. ", courante : " .. tostring(index()))
   if not annonce then
     annonce = true
-    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.4 : OK") end)
+    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.5 : OK") end)
   end
 end

@@ -9,7 +9,7 @@ local function sim(o)
    clipMatrix={SelectTrack=function(v) if o.selfail then error("no") end if v>=0 and v<T.n then set(v) end end},ui={ShowTUIFeedback=function(s) T.msg=s end}}
   _G.boutonsPistes={midiOut={SendMIDICC=function() sent=sent+1 end},mappings={script={AddCCToScript=function() end}},timer={Start=function() end}}
   local p=print; print=function() end
-  dofile("pkg/mpc_remap_control_v1.4/boutonsPistes.lua"); boutonsPistes.OnLoad()
+  dofile("pkg/mpc_remap_control_v1.5/boutonsPistes.lua"); boutonsPistes.OnLoad()
   local function tick(k) for _=1,k do now=now+1; while pend[1] and pend[1].t<=now do T.i=table.remove(pend,1).v end boutonsPistes.HandleTimer() end end
   for _,s in ipairs(o.seq) do if s<0 then tick(-s) else boutonsPistes.HandleMIDICC(15,110,({[102]=2,[103]=3,[104]=4,[105]=5})[s] or s) end end
   tick(120); print=p
@@ -35,7 +35,7 @@ local function g(a,want,ko)
   local log={}; local cur="Main Mode"
   mpc={tracks={currentTrack={}},ui={ShowTUIFeedback=function()end},commandManager={Undo=function() log[#log+1]="undo" end},engineMode=setmetatable({RequestModeChange=function(n) log[#log+1]=n; if not ko then cur=n end end},{__index=function(_,k) if k=="CurrentMode" then return {value=cur} end end}),controlSurface={matrix={Press=function() log[#log+1]="touche" end}}}
   boutonsPistes={midiOut={SendMIDICC=function()end},mappings={script={AddCCToScript=function()end}},timer={Start=function()end}}
-  local p=print; print=function()end; dofile("pkg/mpc_remap_control_v1.4/boutonsPistes.lua"); boutonsPistes.OnLoad(); boutonsPistes.HandleMIDICC(15,110,a); for _=1,30 do boutonsPistes.HandleTimer() end; print=p
+  local p=print; print=function()end; dofile("pkg/mpc_remap_control_v1.5/boutonsPistes.lua"); boutonsPistes.OnLoad(); boutonsPistes.HandleMIDICC(15,110,a); for _=1,30 do boutonsPistes.HandleTimer() end; print=p
   local r=table.concat(log,"+"); if r~=want then bad=bad+1; print("ECHEC",a,r,want) end
 end
 g(11,"Track Edit") g(15,"Clip Matrix") g(15,"Clip Matrix+touche",true) g(16,"Clip Editor") g(18,"Step Sequencer") g(20,"Q-Link Edit") g(21,"MIDI Learn") g(50,"undo") g(1,"")
@@ -46,7 +46,7 @@ local function pas(mode,acts,want,wp)
   local n,p,t,par=0,0,0,0
   mpc={tracks={currentTrack={}},ui={ShowTUIFeedback=function()end},engineMode={},controlSurface={stepSequencer={GetCurrentMode=function() return mode end},stepSeqNext={Press=function() n=n+1 end,Release=function()end},stepSeqPrev={Press=function() p=p+1 end,Release=function()end}}}
   boutonsPistes={midiOut={SendMIDICC=function()end},mappings={script={AddCCToScript=function()end}},timer={Start=function()end}}
-  local pr=print; print=function()end; dofile("pkg/mpc_remap_control_v1.4/boutonsPistes.lua"); boutonsPistes.OnLoad()
+  local pr=print; print=function()end; dofile("pkg/mpc_remap_control_v1.5/boutonsPistes.lua"); boutonsPistes.OnLoad()
   for _,a in ipairs(acts) do boutonsPistes.HandleMIDICC(15,110,a); assert(n+p-par<=1); par=n+p end
   for _=1,100 do local b=n+p; boutonsPistes.HandleTimer(); assert(n+p-b<=1) end; print=pr
   print((n==want and p==(wp or 0)) and "ok    pas" or "ECHEC pas",mode,n,p)
@@ -66,7 +66,7 @@ local function bus(nom,a,o,want)
    controlSurface=setmetatable({},{__index=function(_,k) return {Press=function() msg=msg..k.."@"..tous[i+1].."@"..mode end,Release=function()end} end}),
    engineMode=setmetatable({RequestModeChange=function(n) mode=n end},{__index=function(_,k) if k=="CurrentMode" then return {value=mode} end end})}
   boutonsPistes={midiOut={SendMIDICC=function()end},mappings={script={AddCCToScript=function()end}},timer={Start=function()end}}
-  local pr=print; print=function()end; dofile("pkg/mpc_remap_control_v1.4/boutonsPistes.lua"); boutonsPistes.OnLoad(); msg=""; boutonsPistes.HandleMIDICC(15,110,a)
+  local pr=print; print=function()end; dofile("pkg/mpc_remap_control_v1.5/boutonsPistes.lua"); boutonsPistes.OnLoad(); msg=""; boutonsPistes.HandleMIDICC(15,110,a)
   for _=1,300 do now=now+1; while pend[1] and pend[1][1]<=now do i=table.remove(pend,1)[2] end boutonsPistes.HandleTimer() end; print=pr
   local r=tous[i+1].."|"..mode.."|"..(msg:find("introuvable") and "non" or msg)
   print((r==want and "ok    bus " or "ECHEC bus ")..nom.." = "..r)
@@ -81,7 +81,7 @@ local function mix(nom,acts,o,want)
   for i=1,6 do cs["fKey"..i]={Press=function() log[#log+1]="F"..i.."@"..mode end,Release=function()end} end
   mpc={tracks={currentTrack={}},ui={ShowTUIFeedback=function()end},controlSurface=cs,engineMode=setmetatable({RequestModeChange=function(n) if not o.refus then pend[#pend+1]={now+(o.lat or 1),n} end end},{__index=function(_,k) if k=="CurrentMode" then return {value=mode} end end})}
   boutonsPistes={midiOut={SendMIDICC=function()end},mappings={script={AddCCToScript=function()end}},timer={Start=function()end}}
-  local pr=print; print=function()end; dofile("pkg/mpc_remap_control_v1.4/boutonsPistes.lua"); boutonsPistes.OnLoad()
+  local pr=print; print=function()end; dofile("pkg/mpc_remap_control_v1.5/boutonsPistes.lua"); boutonsPistes.OnLoad()
   local function tick(k) for _=1,k do now=now+1; while pend[1] and pend[1][1]<=now do mode=table.remove(pend,1)[2] end boutonsPistes.HandleTimer() end end
   for _,a in ipairs(acts) do if a<0 then tick(-a) else boutonsPistes.HandleMIDICC(15,110,a) end end tick(150); print=pr
   local r=table.concat(log,"+"); print((r==want and "ok    mix " or "ECHEC mix ")..nom.." = "..r)
