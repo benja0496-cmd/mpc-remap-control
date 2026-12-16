@@ -1,0 +1,18 @@
+{
+  "name": "Boutons",
+  "manufacturer": "AA Utility",
+  "version": "1.0.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "PjCn",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Utility",
+  "file32": "VST/boutons-arm32.so",
+  "file64": "VST/boutons-arm64.so",
+  "description": "Réglage des boutons de façade de la MPC Live III (module boutons_pistes.so). Aucun son.",
+  "author": "AA Utility",
+  "url": "",
+  "license": "MIT"
+}

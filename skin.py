@@ -1,0 +1,181 @@
+# Dessine l'ecran du plugin Boutons. Les listes sont dessinees ici : la liste native de la MPC est vide pour un plugin externe.
+import sys,os,shutil
+SDK=os.environ["MPC_SDK"]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[SDK+"/tools",HERE]
+import gen_ui as G, spec
+from PIL import Image,ImageDraw,ImageFont
+OUT=SDK+"/plugins/Boutons/skins"; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+BG,CARD,FIELD,LINE,TXT,MUT,RED,GRN,ORG=("#17181b","#24262b","#15161a","#3a3d45","#ffffff","#a9adb8","#e81f40","#37c97b","#f2a33a")
+KEY="#2b2e35"
+F=lambda w,h:ImageFont.truetype(SDK+"/tools/fonts/TitilliumWeb-%s.ttf"%w,h)
+def save(im,n): im.save(os.path.join(OUT,n)); return n
+S=3
+def card(w,h,fill,outline=None,width=2,r=14):
+    im=Image.new("RGBA",(w*S,h*S),(0,0,0,0)); ImageDraw.Draw(im).rounded_rectangle((S,S,w*S-S-1,h*S-S-1),r*S,fill=fill,outline=outline,width=width*S if outline else 0)
+    return im.resize((w,h),Image.LANCZOS)
+def text(im,xy,t,w,h,c,anchor="lm"): ImageDraw.Draw(im).text(xy,t,font=F(w,h),fill=c,anchor=anchor)
+def button(name,w,h,fill,outline,title,sub=None,tc=TXT,sc=MUT,size=28,weight="SemiBold"):
+    im=card(w,h,fill,outline)
+    if sub: text(im,(w//2,h//2-15),title,"Bold",30,tc,"mm"); text(im,(w//2,h//2+20),sub,"Regular",23,sc,"mm")
+    else:
+        lines=[title]
+        if F(weight,size).getlength(title)>w-20:                       # deux lignes plutot que de petites lettres
+            i=title.rfind(" ",0,title.index("(")) if "(" in title else title.rfind(" "); lines=[title[:i],title[i+1:]]
+        while max(F(weight,size).getlength(x) for x in lines)>w-12 and size>22: size-=1
+        assert max(F(weight,size).getlength(x) for x in lines)<=w-8,(title,w)
+        for k,x in enumerate(lines): text(im,(w//2,h//2+(k-(len(lines)-1)/2)*(size+3)),x,weight,size,tc,"mm")
+    return save(im,name)
+APP=(24,20,360,104); BTN=(400,20,560,104); STA=(976,20,280,104)
+ROWX,ROWY,ROWW,ROWH,ROWP=24,144,1232,104,118; VALX=470; VALW=ROWW-VALX-12
+button("apprendre_off.png",APP[2],APP[3],CARD,RED,"APPRENDRE","puis appuie sur un vrai bouton")
+button("apprendre_on.png",APP[2],APP[3],RED,RED,"J'ÉCOUTE…","appuie sur le bouton à régler",TXT,"#ffffff")
+st=[("Module absent","à réinstaller",RED),("Actif","les réglages s'appliquent",GRN),("Script absent","voir Enhancements",ORG),("Désactivé","fonctions d'origine",MUT)]
+strip=Image.new("RGBA",(STA[2],STA[3]*4),(0,0,0,0))
+for i,(a,b,c) in enumerate(st):
+    im=card(STA[2],STA[3],CARD); ImageDraw.Draw(im).ellipse((22,30,40,48),fill=c)
+    text(im,(54,38),a,"SemiBold",27,TXT); text(im,(22,74),b,"Regular",22,MUT); strip.paste(im,(0,STA[3]*i))
+save(strip,"statut.png")
+bg=Image.new("RGB",(1280,628),BG)
+def put(im,x,y): bg.paste(im,(x,y),im)
+def chevron(x,y): ImageDraw.Draw(bg).line([(x-11,y-6),(x,y+6),(x+11,y-6)],fill=MUT,width=4,joint="curve")
+put(card(BTN[2],BTN[3],CARD,LINE),BTN[0],BTN[1]); text(bg,(BTN[0]+24,BTN[1]+26),"Bouton à régler","Regular",23,MUT); chevron(BTN[0]+BTN[2]-36,BTN[1]+BTN[3]//2)
+for g,h in enumerate(["un appui normal","deux appuis rapides","bouton maintenu une demi-seconde","Shift tenu, puis le bouton"]):
+    y=ROWY+g*ROWP
+    put(card(ROWW,ROWH,CARD),ROWX,y); text(bg,(ROWX+24,y+36),spec.GESTES[g],"SemiBold",30,TXT); text(bg,(ROWX+24,y+73),h,"Regular",23,MUT)
+    put(card(VALW,ROWH-24,FIELD,LINE,2,12),ROWX+VALX,y+12); chevron(ROWX+ROWW-50,y+ROWH//2)
+save(bg,"page1.png")
+bg=Image.new("RGB",(1280,628),BG)
+for i,(a,b) in enumerate([("Remappage","Coupe tous les réglages d'un coup. Les boutons retrouvent leur fonction d'origine."),
+ ("Remettre ce bouton","Le bouton choisi sur la page Boutons reprend le réglage de départ."),("Tout remettre","Tous les boutons reprennent leur réglage de départ.")]):
+    y=24+i*134; put(card(ROWW,118,CARD),ROWX,y); text(bg,(ROWX+24,y+40),a,"SemiBold",30,TXT); text(bg,(ROWX+24,y+80),b,"Regular",23,MUT)
+for i,t in enumerate(["« Origine » garde la fonction de la MPC. « Rien » rend le geste muet.","Play, Play Start, Stop, Rec, Overdub, Menu et Shift ne sont jamais remappés.",
+ "Les réglages restent actifs dans tous les projets, même sans ce plugin."]): text(bg,(48,470+i*44),t,"Regular",24,MUT)
+save(bg,"page2.png")
+button("actif_on.png",200,76,GRN,GRN,"Activé",tc="#08130d"); button("actif_off.png",200,76,FIELD,LINE,"Coupé")
+button("remettre_off.png",200,76,FIELD,LINE,"Remettre"); button("remettre_on.png",200,76,ORG,ORG,"Fait",tc="#1a1104")
+save(Image.new("RGBA",(8,8),(0,0,0,0)),"vide.png")
+button("fermer.png",150,60,FIELD,LINE,"Fermer",size=26)
+for i,t in enumerate(["Quel bouton veux-tu régler ?"]+["%s : que doit faire le bouton ?"%g for g in spec.GESTES]+["Étape %d de la macro : que faut-il faire ?"%(i+1) for i in range(spec.NE)]):
+    im=Image.new("RGB",(1280,628),BG); text(im,(32,46 if i==0 else 32),t,"SemiBold",34 if i==0 else 32,TXT)
+    if i: text(im,(32,70),"Actuel :","Regular",24,MUT)
+    save(im,"liste%d.png"%(i+1))
+# --- habillage
+style=dict(G.DEFAULT_STYLE); style["accent"]="ffe81f40"
+D=G.obj(("version",1),("handleName","Data"))
+def bd(on,off,i,n,h="Data"): return G.obj(("version",2),("onImage",on),("offImage",off),("buttonId",i),("numButtonsInGroup",n),("handleName",h),("gestureBehaviour","Instant"))
+def btn(n,on,off,i,k,b,remap=(),inv=None): return G.entry(n,"Button",bd(on,off,i,k),"%d %d %d %d"%b,"No","Show","Always",remap,inv)
+def img(i,inv=None): return G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image",i)),"0 0 1280 628","No","Show","Always",(),inv)
+NL=len(spec.LISTES); NO=len(spec.ONGLETS); NA=len(spec.ACTIONS); NBT=len(spec.BOUTONS); PL,PO="Parameter 10","Parameter 11"
+PBUS=19+spec.NE+2*(4+spec.NM+1)
+TX=lambda rang,l:"Parameter %d"%(19+spec.NE+2*rang+l)   # ligne l du texte : gestes 0-3, macros 4-11, macro affichee 12
+def ligne(rang,l,x,y,w,c="ffc9cdd8"): return G.entry("chaine %d.%d"%(rang,l),"Label",G.label_data("Value",c,36,"left verticallyCentred",None,"Regular"),"%d %d %d 36"%(x,y-3,w),"No","Show","Always",[("Data",TX(rang,l))])
+def champ(w,h,vh): # la molette regle la valeur ; un toucher ouvre la liste (poignee Ouvrir)
+    return [G.focus_child(style,(w,h)),G.entry("valeur","Label",G.label_data("Value","ffffffff",vh,"left verticallyCentred",None,"SemiBold"),"24 0 %d %d"%(w-90,h),"No","Show","Always")]
+def champs(w,h,vh,k): return G.component_definition([],champ(w,h,vh)+[btn("ouvrir","vide.png","vide.png",k,NL,(0,0,w,h),[("Data",PL)])],"00000000")
+def bouton(w,h,on,off): # le bouton invisible reste au-dessus du cadre de selection, qui prendrait le toucher
+    return G.component_definition([G.action("Enter Pressed","Toggle Switch","Data","")],[btn("image",on,off,1,1,(0,0,w,h)),G.focus_child(style,(w,h)),btn("toucher","vide.png","vide.png",1,1,(0,0,w,h))],"00000000")
+def grille(fond,items,cols,x0,y0,w,h,poignee,n,size=26,gap=10): # cases peintes dans le fond ; boutons invisibles, sans etat
+    cw=(w-(cols-1)*gap)//cols; rows=-(-len(items)//cols); ch=min(84,(h-(rows-1)*gap)//rows); out=[]
+    assert ch>=48
+    for k,(i,t) in enumerate(items): out.append(case(fond,i,t,(x0+(k%cols)*(cw+gap),y0+(k//cols)*(ch+gap),cw,ch),poignee,n,size))
+    return out
+def case(fond,i,t,b,poignee,n,size=26):
+    button("_case.png",b[2],b[3],KEY,LINE,t,size=size); c=Image.open(OUT+"/_case.png"); fond.paste(c,b[:2],c)
+    return btn(t,"vide.png","vide.png",i,n,b,[("Data",poignee)])
+fermer=lambda:btn("fermer","fermer.png","fermer.png",0,NL,(1106,16,150,60),[("Data",PL)])
+IX=[(i,a,t) for i,(a,t) in enumerate(spec.ACTIONS)]
+defs=[("choix bouton",champs(BTN[2],66,44,1))]+[("choix %d"%g,champs(VALW,ROWH-24,40,2+g)) for g in range(4)]
+defs+=[("apprendre",bouton(APP[2],APP[3],"apprendre_on.png","apprendre_off.png")),("actif",bouton(200,76,"actif_on.png","actif_off.png")),("remettre",bouton(200,76,"remettre_on.png","remettre_off.png"))]
+PQ,PR,PP,PM="Parameter 14","Parameter 15","Parameter 16","Parameter 17"; NR=spec.NQ+2; NQU=len(spec.QUESTIONS)+1
+PF,PB="Parameter 12","Parameter 13"; NF=spec.NC+3
+def vis(k): return ["IndexedEnabling/%d/%d/%s"%(k,NL,PL)]
+f=Image.open(OUT+"/liste1.png"); g1=grille(f,[(i,b) for i,(b,_) in enumerate(spec.BOUTONS)],6,24,96,1232,512,PB,NBT+1); save(f,"liste1.png")
+defs.append(("liste boutons",G.component_definition([],[img("liste1.png"),fermer()]+g1,"ff17181b")))
+for o,(cols,size) in enumerate([(5,26),(4,30),(8,28),(2,30)]):
+    f=Image.new("RGB",(1280,458),BG)
+    its=[(k,t) for k,(a,t) in enumerate(spec.CASES[o])]
+    if o==3:   # une grande case par macro : son nom, et sa chaine en dessous
+        g1=[]; lignes=[]
+        for k,(_,t) in enumerate(its):
+            b=(24+(k//4)*621,6+(k%4)*110,611,102); c=card(b[2],b[3],KEY,LINE); text(c,(20,24),t,"SemiBold",29,TXT); f.paste(c,b[:2],c)
+            lignes+=[ligne(4+k,l,b[0]+20,b[1]+40+l*28,b[2]-34) for l in (0,1)]; g1.append(btn(t,"vide.png","vide.png",k,NF,b,[("Data",PF)]))
+        g1=lignes+g1
+    elif o==2: # 32 pistes, puis une rangee de 3 grandes cases
+        g1=grille(f,its[:32],8,24,8,1232,346,PF,NF,size)
+        for k,(i,t) in enumerate(its[32:]): g1.append(case(f,i,t,(24+k*414,362,404,78),PF,NF,30))
+    else: g1=grille(f,its,cols,24,8,1232,434,PF,NF,size)
+    save(f,"grille%d.png"%o)
+    defs.append(("onglet %d"%o,G.component_definition([],[G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image","grille%d.png"%o)),"0 0 1280 458","No","Show","Always")]+g1,"ff17181b")))
+# onglets et cases communes : une bande de 3 images qui suit l'onglet
+bande=Image.new("RGB",(1232,66*NO),BG); communs=[]
+for k in range(NO):
+    for o,t in enumerate(spec.ONGLETS):
+        button("_case.png",195,66,"#4a4e59" if o==k else CARD,TXT if o==k else None,t,tc=TXT if o==k else MUT); c=Image.open(OUT+"/_case.png"); bande.paste(c,(o*203,66*k),c)
+    for i,x in ((0,822),(1,1032)): case(bande,i,spec.ACTIONS[i][1],(x,66*k,200,66),PF,NF,28)
+save(bande,"onglets.png"); os.remove(OUT+"/_case.png")
+communs=[G.entry("onglets","Image",G.obj(("version",2),("imageType","FilmStrip"),("colour","0"),("image","onglets.png"),("numFrames",NO),("handleName","Data")),"24 96 1232 66","No","Show","Always",[("Data",PO)])]
+communs+=[btn(spec.ONGLETS[o],"vide.png","vide.png",o,NO,(24+o*203,96,195,66),[("Data",PO)]) for o in range(NO)]
+communs+=[btn(spec.ACTIONS[i][1],"vide.png","vide.png",spec.NC+i,NF,(x,96,200,66),[("Data",PF)]) for i,x in ((0,846),(1,1056))]
+kids=[]
+for g in range(4+spec.NE):
+    kids.append(img("liste%d.png"%(g+2),vis(2+g)))
+    kids.append(G.entry("actuel","Label",G.label_data("Value","ffffffff",36,"left verticallyCentred",None,"SemiBold"),"126 52 700 36","No","Show","Always",[("Data","Parameter %d"%(3+g if g<4 else 18+g-4))],vis(2+g)))
+kids+=[fermer()]+communs
+kids+=[G.entry("onglet","onglet %d"%o,D,"0 170 1280 458","Children","Show","Always",[("Data",PF)],["IndexedEnabling/%d/%d/%s"%(o,NO,PO)]) for o in range(NO)]
+button("vide_etape.png",410,66,KEY,LINE,"Laisser cette étape vide",size=28)
+kids.append(btn("vide etape","vide_etape.png","vide_etape.png",spec.NC,NF,(846,96,410,66),[("Data",PF)],["RangedEnabling/6/%d/%d/%s"%(5+spec.NE,NL,PL)]))
+# questions : 8 grandes cases aux memes places pour toutes les questions
+CQ=lambda k:(24+(k%5)*249,100+(k//5)*158,236,120)   # 5 colonnes, 3 rangees
+button("retour.png",150,60,FIELD,LINE,"Retour",size=26); q=[]
+for k,(titre,rep_,_) in enumerate(spec.QUESTIONS):
+    im=Image.new("RGB",(1280,628),BG); piste=k in (spec.AFF_PISTE,spec.AFF_BUS)
+    text(im,(32,66 if piste else 46),titre,"Regular" if piste else "SemiBold",26 if piste else 34,MUT if piste else TXT)
+    for i,t in ((i,x[0]) for i,x in enumerate(rep_) if x): button("_q.png",CQ(i)[2],CQ(i)[3],KEY,LINE,t,size=32); c=Image.open(OUT+"/_q.png"); im.paste(c,CQ(i)[:2],c)
+    NOTE={spec.P_PREC:"p",spec.P_SUIV:"p",spec.S_PREV:"s",spec.S_NEXT:"s"}.get(k)
+    for y,(t,c) in enumerate({"s":[("Pour toujours retomber au même endroit",TXT),("Quand les 16 boutons du haut montrent tes pistes, leur nombre doit être un multiple du saut.",MUT),
+        ("Exemple pour x16 : 16, 32 ou 48 pistes. S'il en manque, ajoute des pistes vides à la fin du projet.",MUT)],
+      "p":[("Au bout du projet",TXT),("Le saut s'arrête sur la première ou la dernière piste. Le retour peut alors tomber ailleurs.",MUT),
+        ("Exemple avec 27 pistes, en x16 : piste 1, 17, 27, puis retour sur 11.",MUT)]}.get(NOTE,[])): text(im,(32,290+y*42),t,"SemiBold" if y==0 else "Regular",27 if y==0 else 25,c)
+    if piste: [text(im,(32,y),t,"Regular",23,MUT) for y,t in ((239,"Une vue du mixeur :"),(397,"Ouvrir un effet :"))]; text(im,(32,570),"Effet : la MPC ouvre le mixeur, vue Effets, puis l'emplacement choisi. S'il est vide, elle propose d'en charger un.","Regular",24,MUT)
+    save(im,"question%d.png"%k); q.append(img("question%d.png"%k,["IndexedEnabling/%d/%d/%s"%(k+1,NQU,PQ)]))
+os.remove(OUT+"/_q.png")
+for p_,k in ((PP,spec.AFF_PISTE),("Parameter %d"%PBUS,spec.AFF_BUS)): q.append(G.entry("piste","Label",G.label_data("Value","ffffffff",38,"left verticallyCentred",None,"SemiBold"),"32 12 600 40","No","Show","Always",[("Data",p_)],["IndexedEnabling/%d/%d/%s"%(k+1,NQU,PQ)]))
+q.append(btn("retour","retour.png","retour.png",spec.NQ,NR,(1106,16,150,60),[("Data",PR)]))
+q+=[btn("reponse %d"%(i+1),"vide.png","vide.png",i,NR,CQ(i),[("Data",PR)]) for i in range(spec.NQ)]
+defs.append(("question",G.component_definition([],q,"ff17181b")))
+kids.append(G.entry("question","question",D,"0 0 1280 628","Children","Show","Always",[("Data",PR)],["RangedEnabling/1/%d/%d/%s"%(NQU-1,NQU,PQ)]))
+defs.append(("liste fonctions",G.component_definition([],kids,"ff17181b")))
+def use(n,d,p,b,inv=None,foc="Yes"): return G.entry(n,d,D,"%d %d %d %d"%b,foc,"Show","Always",[("Data","Parameter %d"%p)],inv)
+p1=[img("page1.png"),use("apprendre","apprendre",1,APP),use("choix","choix bouton",2,(BTN[0],BTN[1]+38,BTN[2],66)),
+ G.entry("statut","Image",G.obj(("version",2),("imageType","FilmStrip"),("colour","0"),("image","statut.png"),("numFrames",4),("handleName","Data")),"%d %d %d %d"%STA,"No","Show","Always",[("Data","Parameter 0")])]
+p1+=[use(spec.GESTES[g],"choix %d"%g,3+g,(ROWX+VALX,ROWY+g*ROWP+12,VALW,ROWH-24)) for g in range(4)]
+p1[-4:]=[x for g in range(4) for x in (ligne(g,0,ROWX+VALX+184,ROWY+g*ROWP+20,506),ligne(g,1,ROWX+VALX+184,ROWY+g*ROWP+52,506),p1[len(p1)-4+g])]
+p1+=[use("liste boutons","liste boutons",13,(0,0,1280,628),vis(1),"Children"),use("liste fonctions","liste fonctions",12,(0,0,1280,628),["RangedEnabling/2/5/%d/%s"%(NL,PL)],"Children")]
+bx=ROWX+ROWW-224
+p2=[img("page2.png"),use("actif","actif",7,(bx,45,200,76)),use("remettre","remettre",8,(bx,179,200,76)),use("tout","remettre",9,(bx,313,200,76))]
+# page MACROS : 8 macros en haut, leurs 8 etapes dessous
+MX=lambda i:24+i*155; EX=lambda e:24; EY=lambda e:124+e*100; FX=220
+EW,EH=1232,90; bande=Image.new("RGB",(1232,80*spec.NM),BG)
+for k in range(spec.NM):
+    for m in range(spec.NM): button("_m.png",147,80,RED if m==k else CARD,None,"Macro %d"%(m+1),tc=TXT if m==k else MUT); c=Image.open(OUT+"/_m.png"); bande.paste(c,(m*155,80*k),c)
+save(bande,"macros.png"); os.remove(OUT+"/_m.png")
+bg=Image.new("RGB",(1280,628),BG)
+for e in range(spec.NE):
+    put(card(EW,EH,CARD),EX(e),EY(e)); text(bg,(EX(e)+24,EY(e)+EH//2),"Étape %d"%(e+1),"SemiBold",30,TXT)
+    put(card(EW-FX-8,EH-16,FIELD,LINE,2,12),EX(e)+FX,EY(e)+8); chevron(EX(e)+EW-44,EY(e)+EH//2)
+text(bg,(32,604),"Pour lancer la macro : page BOUTONS, choisis un geste, puis l'onglet Macros.","Regular",23,MUT)
+save(bg,"page3.png"); button("vider_off.png",250,64,FIELD,LINE,"Vider la macro",size=26); button("vider_on.png",250,64,ORG,ORG,"Vidée",tc="#1a1104",size=26)
+defs+=[("etape %d"%e,champs(EW-FX-8,EH-16,38,6+e)) for e in range(spec.NE)]+[("vider",bouton(250,64,"vider_on.png","vider_off.png"))]
+p3=[img("page3.png"),G.entry("macros","Image",G.obj(("version",2),("imageType","FilmStrip"),("colour","0"),("image","macros.png"),("numFrames",spec.NM),("handleName","Data")),"24 24 1232 80","No","Show","Always",[("Data",PM)])]
+p3+=[btn("macro %d"%(m+1),"vide.png","vide.png",m,spec.NM,(MX(m),24,147,80),[("Data",PM)]) for m in range(spec.NM)]
+p3+=[use("etape %d"%(e+1),"etape %d"%e,18+e,(EX(e)+FX,EY(e)+8,EW-FX-8,EH-16)) for e in range(spec.NE)]+[use("vider","vider",18+spec.NE,(1006,540,250,64))]
+p3+=[ligne(12,0,32,526,950,"ffffffff"),ligne(12,1,32,555,950,"ffffffff")]
+p3.append(use("liste fonctions","liste fonctions",12,(0,0,1280,628),["RangedEnabling/6/%d/%d/%s"%(5+spec.NE,NL,PL)],"Children"))
+tab=lambda i,n,c:G.obj(("version",1),("tabName",n),("fnKeyIndex",i),("fnKeySubIndex",0),("componentDefinition",G.component_definition([],c,"ff17181b")),("qlinkBoundsData",[]))
+rep=lambda p,l:G.obj(("key","Parameter %d"%p),("value",l))
+A=[a for _,a in spec.ACTIONS]
+tui=G.obj(("pageData",G.obj(("version",1),("componentDefinitions",G.obj(("version",2),("importFiles",[]),("localComponentDefinitions",[G.obj(("key",k),("value",v)) for k,v in defs]))),
+ ("replacementStrings",[rep(0,spec.STATUTS),rep(1,["Off","On"]),rep(2,[b for b,_ in spec.BOUTONS])]+[rep(i,A) for i in (3,4,5,6)]+[rep(i,["Off","On"]) for i in (7,8,9)]+[rep(10,spec.LISTES),rep(11,spec.ONGLETS),rep(12,["Case %d"%(i+1) for i in range(spec.NC)]+["Origine","Rien","-"]),rep(13,[b for b,_ in spec.BOUTONS]+["-"]),rep(14,["Aucune"]+["Question %d"%(i+1) for i in range(len(spec.QUESTIONS))]),rep(15,[str(i+1) for i in range(spec.NQ)]+["Retour","-"]),rep(16,["Piste %d"%i for i in range(1,33)]),rep(17,["Macro %d"%(i+1) for i in range(spec.NM)])]+[rep(18+e,["Vide"]+A[1:]) for e in range(spec.NE)]+[rep(18+spec.NE,["Off","On"]),rep(PBUS,["Submix %d"%i for i in range(1,9)]+["Return %d"%i for i in range(1,5)]+["Master (1/2)","Out 3/4","Out 5/6"])]),
+ ("info",G.obj(("version",1),("type","CompleteDescription"))),("tabs",[tab(0,"BOUTONS",p1),tab(1,"MACROS",p3),tab(2,"RÉGLAGES",p2)]))))
+none=G.obj(*[("Q-Link %d"%i,-1) for i in range(1,17)])   # aucun Q-Link : pas de reglage change par accident
+q=G.obj(("version",4),("info",G.obj(("version",1),("type","CompleteDescription"))),("Screen Mode Q-Links",G.obj(("version",4),("map",[G.obj(("Tab",t),("SubTab",1),("Bank Direction","Column"),("Q-Links",none)) for t in (1,2,3)]))),("Program Mode Q-Links",none))
+open(OUT+"/TUI.json","w",encoding="utf-8",newline="\n").write(G.dump_json(tui)+"\n"); open(OUT+"/Q-Links.json","w",newline="\n").write(G.dump_json(q)+"\n")

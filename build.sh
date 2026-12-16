@@ -1,0 +1,23 @@
+#!/bin/sh
+# Builds everything into pkg/boutons_v18 and makes boutons_v18.tar.gz.
+# Needs: python3 + Pillow, aarch64-linux-gnu-gcc, and inMusic's MPC Plugin SDK:
+#   git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk sdk
+#   MPC_SDK=$PWD/sdk sh build.sh
+set -e
+cd "$(dirname "$0")"
+: "${MPC_SDK:?set MPC_SDK to the folder of the MPC Plugin SDK}"
+export MPC_SDK
+OUT="AA Utility - VST - Boutons"
+mkdir -p "$MPC_SDK/plugins/Boutons/src"
+python3 spec.py                                   # table.h: buttons, functions and questions
+cp plugin/plugin.json plugin/README.md "$MPC_SDK/plugins/Boutons/"
+cp plugin/src/Boutons.cpp table.h "$MPC_SDK/plugins/Boutons/src/"
+python3 skin.py                                   # draws the screens
+(cd "$MPC_SDK" && python3 tools/build.py plugins/Boutons)
+aarch64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-const-variable -fPIC -shared \
+  -fvisibility=hidden -Wl,-z,defs -o pkg/boutons_v18/boutons_pistes.so boutons4.c
+aarch64-linux-gnu-strip pkg/boutons_v18/boutons_pistes.so
+rm -rf "./pkg/boutons_v18/$OUT"
+cp -r "$MPC_SDK/plugins/Boutons/build/$OUT" pkg/boutons_v18/
+tar czf boutons_v18.tar.gz -C pkg boutons_v18
+echo "Done: boutons_v18.tar.gz"
