@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control 1.8 pour Akai Force : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 1.8.1 pour Akai Force : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -30,7 +30,7 @@ for d in "$R" /sdcard /nvme /storage /data /media/*; do if [ -z "$VST" ] && [ -d
 stop() { echo "ARRET / STOPPED : $1"; exit 1; }
 mpcpid() { p=$(pidof MPC 2>/dev/null | cut -d' ' -f1); [ -n "$p" ] || p=$(systemctl show acvs -p MainPID | sed 's/.*=//'); [ "$p" = 0 ] || echo "$p"; }
 remettre() {   # l'etat sauvegarde dans $T
-  for f in 90-mpc-addins.conf 95-boutons-pistes.conf; do
+  for f in 90-mpc-addins.conf 95-boutons-pistes.conf zz-mpc-remap-control.conf; do
     if [ -f "$T/$f" ]; then cp "$T/$f" "$DD/$f"; else rm -f "$DD/$f"; fi
   done
   rm -rf "$A" "$DEV/BoutonsPistes"
@@ -69,7 +69,7 @@ LD_PRELOAD=$PWD/boutons_pistes.so /bin/true 2>/tmp/bp.err || stop "le module ne 
 
 # 1. Sauvegarde
 rm -rf "$T"; mkdir -p "$T" "$DD"
-for f in 90-mpc-addins.conf 95-boutons-pistes.conf; do if [ -f "$DD/$f" ]; then cp "$DD/$f" "$T/"; fi; done
+for f in 90-mpc-addins.conf 95-boutons-pistes.conf zz-mpc-remap-control.conf; do if [ -f "$DD/$f" ]; then cp "$DD/$f" "$T/"; fi; done
 if [ -d "$A" ]; then cp -r "$A" "$T/addin"; fi
 if [ -d "$DEV/BoutonsPistes" ]; then cp -r "$DEV/BoutonsPistes" "$T/script"; fi
 if [ -d "$VST/$PL" ]; then cp -r "$VST/$PL" "$T/plugin"; fi
@@ -103,7 +103,7 @@ cp boutonsPistes.ini boutonsPistes.lua "$DEV/BoutonsPistes/"
 if [ -n "$TACTILE" ]; then   # methode tactile choisie auparavant : on la garde
   sed -i 's/^local TOUCHER = false/local TOUCHER = true/' "$DEV/BoutonsPistes/boutonsPistes.lua"; echo "Methode tactile du mixeur : gardee"
 fi
-C=$DD/90-mpc-addins.conf
+C=$DD/zz-mpc-remap-control.conf    # lu en dernier : un 90-mpc-addins.conf dans /etc (installateur Open MPC) cache celui de /run
 { if [ -f "$C" ]; then grep -v '^Environment=LD_PRELOAD=' "$C"; else echo "[Service]"; fi; echo "Environment=LD_PRELOAD=$NEW"; } > "$C.new"
 mv "$C.new" "$C"
 rm -f "$LOG"; sync
@@ -117,7 +117,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.8 Force est active. / RESULT: version 1.8 for Force is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.8.1 Force est active. / RESULT: version 1.8.1 for Force is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
 # 4. Le script qui recharge les modules a l'allumage (Addin Restore). Celui d'un autre est laisse tel quel.
 AR="$DEV/Addin Restore"

@@ -1,4 +1,4 @@
-MPC REMAP CONTROL 1.8 for @MACHINE@ (MPC OS 3.11) - ready to copy
+MPC REMAP CONTROL 1.8.1 for @MACHINE@ (MPC OS 3.11) - ready to copy
 ====================================================================
 Nothing else to install. You need, once: Preferences > Enhancements on the device:
 Enable Enhancements, External Plugin Support, Unverified Controller Scripts, Developer Mode. MockbaMod must not be running.

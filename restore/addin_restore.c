@@ -1,5 +1,5 @@
 /* Copy of Addin Restore 1.3.0 by sd88me (MIT, https://github.com/open-mpc/mpc-vst-plugins), shipped with the 32-bit packages of
- * MPC Remap Control. Two changes: it does nothing while MockbaMod runs, and addin_restore.lua also looks in "Force Documents". */
+ * MPC Remap Control. Three changes: its drop-in has its own name (see ADDIN_CONF), it does nothing while MockbaMod runs, and addin_restore.lua also looks in "Force Documents". */
 /*
  * addin_restore.c: the native half of the Addin Restore device script (addin_restore.lua). MPC runs device scripts under
  * "<content root>/MPC Documents/Devices/" at every start; the script package.loadlib()s this library and calls
@@ -45,7 +45,9 @@ static void path(char *out, size_t n, const char *p) { snprintf(out, n, "%s%s", 
 #define GUARD      "/run/addin-restore-done"
 #define ADDINS     "/data/mpc-addins"
 #define DROPIN_DIR "/run/systemd/system/acvs.service.d"
-#define ADDIN_CONF DROPIN_DIR "/90-mpc-addins.conf"
+/* Not 90-mpc-addins.conf: where /etc is writable (Force, Gen1) the OpenMPC addin installer keeps a file of that name in /etc, and
+ * systemd then ignores the one in /run. Read last, and it repeats the LD_PRELOAD MPC already has. */
+#define ADDIN_CONF DROPIN_DIR "/zz-mpc-remap-control.conf"
 #define DP_DIR     "/data/mpc-drumpad"
 #define DP_SCRIPT  DP_DIR "/mpc-drum-pad-patch.sh"
 #define DP_CONF    DROPIN_DIR "/94-mpc-drumpad.conf"

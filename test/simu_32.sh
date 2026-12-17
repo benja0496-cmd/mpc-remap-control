@@ -1,6 +1,6 @@
 # Installer of a 32-bit machine (simu_32.sh force|gen1), in a simulated system (needs busybox): failure, upgrade from v17, MockbaMod, removal.
 set -u
-M=${1:?force or gen1}; case $M in force) DOC="Force Documents" ;; gen1) DOC="MPC Documents" ;; esac; N=mpc_remap_control_${M}_v1.8
+M=${1:?force or gen1}; case $M in force) DOC="Force Documents" ;; gen1) DOC="MPC Documents" ;; esac; N=mpc_remap_control_${M}_v1.8.1
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 Q=$(mktemp -d "${SIM_DIR:-$HOME}/force-sim.XXXXXX"); mkdir -p $Q/bin "$Q/sdcard/$DOC" $Q/sys/firmware/devicetree/base $Q/proc/42 $Q/proc/asound $Q/tmp $Q/data $Q/dev/shm $Q/run/systemd/system "$Q/sdcard/VST2 Plugins/Autre"
 echo x > "$Q/sdcard/VST2 Plugins/Autre/a"; DD=$Q/run/systemd/system/acvs.service.d
@@ -9,7 +9,7 @@ printf "${CODE:-ACVA}\0" > "$Q/sys/firmware/devicetree/base/inmusic,product-code
 echo ${EXE:-RequestModeChange} > $Q/mpcexe; ln -s $Q/mpcexe $Q/proc/42/exe
 cat > $Q/bin/systemctl <<X
 #!/bin/sh
-case "\$1" in show) if [ -f $DD/90-mpc-addins.conf ]; then echo "Environment=\$(sed -n 's/^Environment=//p' $DD/90-mpc-addins.conf)"; else echo "Environment=LD_PRELOAD=/usr/lib/libforce_cursor.so"; fi;; restart) if [ -f $Q/broken ]; then : > $Q/proc/42/maps; else cat $DD/*.conf 2>/dev/null | tail -n 1 | tr ':=' '\n\n' > $Q/proc/42/maps; fi; echo "script Lua detecte" > $Q/tmp/boutons_pistes.log;; esac
+case "\$1" in show) if [ -f $DD/zz-mpc-remap-control.conf ]; then echo "Environment=\$(sed -n 's/^Environment=//p' $DD/zz-mpc-remap-control.conf)"; else echo "Environment=LD_PRELOAD=/usr/lib/libforce_cursor.so"; fi;; restart) if [ -f $Q/broken ]; then : > $Q/proc/42/maps; else cat $DD/*.conf 2>/dev/null | tail -n 1 | tr ':=' '\n\n' > $Q/proc/42/maps; fi; echo "script Lua detecte" > $Q/tmp/boutons_pistes.log;; esac
 X
 printf '#!/bin/sh\necho armv7l\n'>$Q/bin/uname; printf '#!/bin/sh\necho 42\n'>$Q/bin/pidof; printf '#!/bin/sh\n'>$Q/bin/journalctl; chmod +x $Q/bin/*
 cp -r $ROOT/pkg/$N $Q/tmp/

@@ -3,10 +3,10 @@
 set -e
 cd "$(dirname "$0")"
 : "${MPC_SDK:?set MPC_SDK to the folder of the MPC Plugin SDK}"
-case "${1:-}" in force) D=BoutonsForce; M="Akai Force"; DOC="Force Documents"; Z=MPC-Remap-Control-Force-1.8 ;;
-  gen1) D=BoutonsGen1; M="MPC Live, Live II, One and X"; DOC="MPC Documents"; Z=MPC-Remap-Control-Gen1-1.8 ;; *) echo "usage: build_32.sh force|gen1"; exit 1 ;; esac
+case "${1:-}" in force) D=BoutonsForce; M="Akai Force"; DOC="Force Documents"; Z=MPC-Remap-Control-Force-1.8.1 ;;
+  gen1) D=BoutonsGen1; M="MPC Live, Live II, One and X"; DOC="MPC Documents"; Z=MPC-Remap-Control-Gen1-1.8.1 ;; *) echo "usage: build_32.sh force|gen1"; exit 1 ;; esac
 export MPC_SDK MACHINE=$1
-N=mpc_remap_control_$1_v1.8; K=$PWD/pkg/$N
+N=mpc_remap_control_$1_v1.8.1; K=$PWD/pkg/$N
 grep -qx "scriptVersion=1.0" "$K/boutonsPistes.ini" || { echo "boutonsPistes.ini: scriptVersion must be 1.0"; exit 1; }
 OUT="ABRACADABJA - VST - MPC Remap Control"
 P=$MPC_SDK/plugins/$D
