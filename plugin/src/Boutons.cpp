@@ -39,7 +39,11 @@ public:
         for (auto& t : touched_) t.store(0);
         for (auto& t : pushed_) t.store(0);
         std::vector<std::string> b(B_NOM[0], B_NOM[0] + NB), a(A_NOM[0], A_NOM[0] + NA);
-        add(mpc::choiceParam("statut", "Statut", {"Module absent", "Actif", "Script absent", "Désactivé", "Redémarre", "Addin Restore absent", "Autre machine"}, 0));
+        add(mpc::choiceParam("statut", "Statut", {"Module absent", "Actif", "Script absent", "Désactivé", "Redémarre", "Addin Restore absent", "Autre machine"
+#ifdef POSER_DOCUMENTS
+            , "Dossier absent"
+#endif
+            }, 0));
         add(mpc::boolParam("apprendre", "Apprendre", false));
         add(mpc::choiceParam("bouton", "Bouton", b, 0));
         add(mpc::choiceParam("appui", "Appui", a, 0));

@@ -60,7 +60,7 @@ assert all(len(r)<=NQ for _,r,_ in QUESTIONS)
 V=lambda n:10+VUES.index(n)
 # MACHINE=force : boutons de l'Akai Force (mpc-sdk, controller-mode-midi, force.md), au depart tous d'origine.
 # Jamais remappes : Menu, Shift, Rec, Stop, Play, les boutons Track Select et Track Assign, les Q-Link.
-MACHINE=os.environ.get("MACHINE","live3"); FORCE=MACHINE=="force"; GEN1=MACHINE=="gen1"
+MACHINE=os.environ.get("MACHINE","live3"); FORCE=MACHINE=="force"; GEN1=MACHINE=="gen1"; XL=MACHINE=="xl"
 if FORCE:
     BOUTONS=[("Navigate",0x00),("Knobs",0x01),("Matrix",0x03),("Note",0x04),("Master",0x05),("Clip",0x09),("Mixer",0x0B),("Step Seq",0x75),("Arp",0x76),("Launch",0x74),
      ("Load",0x23),("Save",0x24),("Edit",0x25),("Copy",0x7A),("Delete",0x26),("Undo",0x43),("Tap Tempo",0x35),("Plus +",0x36),("Moins -",0x37),
@@ -76,6 +76,13 @@ if GEN1:
      ("Undo",0x43),("Copy",0x7A),("Delete",0x7C),("Erase",0x09),("Note Repeat",0x0B),("Full Level",0x27),("16 Level",0x28),("Tap Tempo",0x35),
      ("Pad Bank A",0x23),("Pad Bank B",0x24),("Pad Bank C",0x25),("Pad Bank D",0x26),("Plus +",0x36),("Moins -",0x37),("Locate",0x46),
      ("Step <",0x44),("Step >",0x45),("Bar <<",0x47),("Bar >>",0x48),("Flèche haut",0x38),("Flèche bas",0x39),("Flèche gauche",0x41),("Flèche droite",0x42),("Mute",0x4C)]
+# MACHINE=xl : MPC XL (data/mpc-xl.json), 64 bits. Elle a les 16 boutons Step comme la Live III, mais d'autres numeros et pas de touches F.
+# Jamais remappes : Menu, Shift, transport, pave numerique, boutons Step 1 a 16, Q-Link touches, Touch Strip, Pad Bank.
+if XL:
+    BOUTONS=[("Main",0x34),("Track Edit",0x0C),("Matrix",0x70),("Arrange",0x20),("Mixer",0x21),("Mix Tracks",0x01),("Mix Outputs",0x02),("Mix Returns",0x03),("Mix Submixes",0x05),
+     ("Track FX",0x39),("Sounds",0x0D),("Browse",0x29),("Save",0x32),("Sampler",0x7D),("Sample Edit",0x2B),("XYFX",0x7E),("Grid",0x33),("Next Seq",0x1F),("Track Mute",0x3A),("Pad Mute",0x3C),
+     ("TC",0x2D),("Tap Tempo",0x35),("Metronome",0x3D),("Locate",0x46),("Step <",0x44),("Step >",0x45),("Bar <<",0x47),("Bar >>",0x48),("Undo",0x43),("Copy",0x7A),("Delete",0x7C),
+     ("Erase",0x09),("Note Repeat",0x0B),("Full Level",0x27),("16 Level",0x28),("Rec to Arrange",0x2F),("Favourites",0x08),("Loop On",0x4A),("Step Set",0x0A),("Step Prev",0x6D),("Step Next",0x6C),("Q-Link",0x00)]
 # reglages de la v2 : appui, double, long, shift
 DEF={0x46:(V("Track Edit"),V("MIDI Learn"),V("Q-Link Edit"),V("Clip Editor")),0x44:(2,0,0,0),0x45:(3,0,0,0),0x47:(4,0,0,0),0x48:(5,0,0,0),
 0x70:(V("Clip Editor"),V("Clip Matrix"),0,0),0x21:(0,V("Step Sequencer"),0,0),0x6C:(54,0,0,0),0x6D:(55,0,0,0)}
@@ -83,7 +90,8 @@ GESTES=["Appui","Double appui","Appui long","Shift + bouton"]
 STATUTS=["Module absent","Actif","Script absent","Désactivé","Redémarre la MPC","Addin Restore","Autre machine"]   # les 3 derniers : version a copier
 LISTES=["Fermée","Boutons"]+GESTES+["Étape %d"%(i+1) for i in range(NE)]
 SANS_STEP=FORCE or GEN1          # pas de rangee de 16 boutons Step, ni Set, Step Prev, Step Next
-if SANS_STEP: DEF={}
+LIVE3=MACHINE=="live3"
+if not LIVE3: DEF={}; STATUTS=STATUTS+["Dossier absent"]
 ONGLETS=["Vues","Déplacement","Pistes","Macros"]
 def onglet(i): return 3 if 97<=i<128 else 1 if i>=900 else 2 if i>=128 or 65<=i<97 or i in (58,60,61,62,63,64) else 0 if i<2 or 10<=i<40 else 1
 # Case k de chaque onglet -> action ou question (1000+q). NC cases au plus, puis Origine, Rien, "aucun".
@@ -96,7 +104,7 @@ assert len({n for _,n in BOUTONS})==len(BOUTONS) and all(i<1000 for i,_ in ACTIO
 # ---- anglais : phrases entieres, puis morceaux. Tout texte francais oublie arrete la fabrication.
 EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retour":"Back","APPRENDRE":"LEARN","puis appuie sur un vrai bouton":"then press a real button",
 "J'ÉCOUTE…":"LISTENING…","appuie sur le bouton à régler":"press the button to set up","Module absent":"Module missing","à réinstaller":"reinstall it","Actif":"Active","les réglages s'appliquent":"settings are applied",
-"Redémarre la MPC":"Restart the MPC","éteins puis rallume":"power it off, then on","à retirer d'abord":"remove it first","voir GitHub":"see GitHub","manque : voir GitHub":"missing: see GitHub","Autre machine":"Wrong device","MPC Live III seulement":"MPC Live III only",
+"Redémarre la MPC":"Restart the MPC","éteins puis rallume":"power it off, then on","Dossier absent":"Folder missing","%s introuvable"%("Force Documents" if FORCE else "MPC Documents"):"%s not found"%("Force Documents" if FORCE else "MPC Documents"),"à retirer d'abord":"remove it first","voir GitHub":"see GitHub","manque : voir GitHub":"missing: see GitHub","Autre machine":"Wrong device","MPC Live III seulement":"MPC Live III only",
 "Script absent":"Script missing","voir Enhancements":"see Enhancements","Désactivé":"Disabled","fonctions d'origine":"original functions","Bouton à régler":"Button to set up",
 "Appui":"Press","Double appui":"Double press","Appui long":"Long press","Shift + bouton":"Shift + button","un appui normal":"a normal press","deux appuis rapides":"two quick presses",
 "bouton maintenu une demi-seconde":"button held for half a second","Shift tenu, puis le bouton":"hold Shift, then the button","Language / Langue":"Language / Langue","La langue de cet écran.":"The language of this screen.",
@@ -164,5 +172,6 @@ if __name__=="__main__":
     o+=["#endif","#endif"]
     if FORCE: o+=['#define POSER_DOCUMENTS "Force Documents"','#define POSER_CODES " ADA2 "','#define POSER_CARTE "Force"']
     if GEN1: o+=['#define POSER_DOCUMENTS "MPC Documents"','#define POSER_CODES " ACV8 ACVB ACVA ACVA2 ACV5 ACV5S "']
+    if XL: o+=['#define POSER_DOCUMENTS "MPC Documents"','#define POSER_CODES " ACVC "']
     open("table.h","w").write("\n".join(o)+"\n")
     open("vues.lua.txt","w").write("\n".join('  [%d] = "%s",'%(10+i,v) for i,v in enumerate(VUES)))

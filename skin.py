@@ -3,7 +3,7 @@ import sys,os,shutil
 SDK=os.environ["MPC_SDK"]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[SDK+"/tools",HERE]
 import gen_ui as G, spec
 from PIL import Image,ImageDraw,ImageFont
-OUT=SDK+"/plugins/%s/skins"%({"live3":"Boutons","force":"BoutonsForce","gen1":"BoutonsGen1"}[spec.MACHINE]); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+OUT=SDK+"/plugins/%s/skins"%({"live3":"Boutons","force":"BoutonsForce","gen1":"BoutonsGen1","xl":"BoutonsXL"}[spec.MACHINE]); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 BG,CARD,FIELD,LINE,TXT,MUT,RED,GRN,ORG=("#17181b","#24262b","#15161a","#3a3d45","#ffffff","#a9adb8","#e81f40","#37c97b","#f2a33a")
 KEY="#2b2e35"
 F=lambda w,h:ImageFont.truetype(SDK+"/tools/fonts/TitilliumWeb-%s.ttf"%w,h)
@@ -36,7 +36,7 @@ for LG in (0,1):
     button(N("apprendre_off"),APP[2],APP[3],CARD,RED,"APPRENDRE","puis appuie sur un vrai bouton")
     button(N("apprendre_on"),APP[2],APP[3],RED,RED,"J'ÉCOUTE…","appuie sur le bouton à régler",TXT,"#ffffff")
     st=[("Module absent","à réinstaller",RED),("Actif","les réglages s'appliquent",GRN),("Script absent","voir Enhancements",ORG),("Désactivé","fonctions d'origine",MUT),
-        ("Redémarre la MPC","éteins puis rallume",ORG),*((("MockbaMod","à retirer d'abord",ORG),("Autre machine","voir GitHub",RED)) if spec.SANS_STEP else (("Addin Restore","manque : voir GitHub",ORG),("Autre machine","MPC Live III seulement",RED)))]
+        ("Redémarre la MPC","éteins puis rallume",ORG),*((("MockbaMod","à retirer d'abord",ORG),("Autre machine","voir GitHub",RED),("Dossier absent","%s introuvable"%("Force Documents" if spec.FORCE else "MPC Documents"),RED)) if not spec.LIVE3 else (("Addin Restore","manque : voir GitHub",ORG),("Autre machine","MPC Live III seulement",RED)))]
     strip=Image.new("RGBA",(STA[2],STA[3]*len(st)),(0,0,0,0))
     for i,(a,b,c) in enumerate(st):
         im=card(STA[2],STA[3],CARD); ImageDraw.Draw(im).ellipse((22,30,40,48),fill=c)

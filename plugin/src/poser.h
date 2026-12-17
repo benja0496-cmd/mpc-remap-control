@@ -8,9 +8,11 @@
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utility>
+#include <vector>
 
 namespace poser {
-enum { ABSENT = 0, REDEMARRER = 4, SANS_RESTORE = 5, AUTRE_MACHINE = 6 };
+enum { ABSENT = 0, REDEMARRER = 4, SANS_RESTORE = 5, AUTRE_MACHINE = 6, SANS_DOSSIER = 7 };
 inline int& memo() { static int e = ABSENT; return e; }
 inline int etat() { return memo(); }
 
@@ -58,15 +60,37 @@ inline int machine()
     return AUTRE_MACHINE;
 }
 
-inline std::string documents()                // ".../Force Documents/Devices" ou ".../MPC Documents/Devices"
+// Tous les ".../MPC Documents/Devices" (ou Force Documents) : aux endroits connus, sinon a la racine de chaque disque monte.
+// Une machine peut en avoir deux ; on les sert tous, MPC ignore un script en double.
+inline std::vector<std::string> documents()
 {
-    for (const char* r : {"/sdcard", "/nvme", "/storage", "/data/UserData", "/data", "/media/az01-internal", "/media/az01-internal-sd"}) {
-        const std::string d = std::string(r) + "/" POSER_DOCUMENTS;
-        if (access(d.c_str(), W_OK)) continue;
+    std::vector<std::string> l;
+    std::vector<std::pair<dev_t, ino_t>> vus;
+    auto voir = [&](const std::string& racine) {
+        const std::string d = racine + "/" POSER_DOCUMENTS;
+        struct stat s;
+        if (stat(d.c_str(), &s) || !S_ISDIR(s.st_mode) || access(d.c_str(), W_OK)) return;
+        for (const auto& v : vus) if (v.first == s.st_dev && v.second == s.st_ino) return;   // le meme par un autre chemin
+        vus.emplace_back(s.st_dev, s.st_ino);
         mkdir((d + "/Devices").c_str(), 0755);
-        return d + "/Devices";
+        l.push_back(d + "/Devices");
+    };
+    for (const char* r : {"/sdcard", "/nvme", "/storage", "/data/UserData", "/data", "/media/az01-internal", "/media/az01-internal-sd"}) voir(r);
+    if (!l.empty()) return l;
+    if (FILE* f = std::fopen("/proc/mounts", "re")) {
+        char ligne[1024], ou[512];
+        while (std::fgets(ligne, sizeof ligne, f)) if (std::sscanf(ligne, "%*s %511s", ou) == 1 && !std::strchr(ou, '\\')) voir(std::strcmp(ou, "/") ? ou : "");
+        std::fclose(f);
     }
-    return "";
+    return l;
+}
+
+inline bool ecrire(const std::string& vers, const std::vector<std::string>& l)   // la liste, pour le module et retirer.sh
+{
+    FILE* f = std::fopen(vers.c_str(), "we");
+    if (!f) return false;
+    for (const auto& d : l) std::fprintf(f, "%s\n", d.c_str());
+    return !std::fclose(f);
 }
 
 // Le script qui recharge les modules a l'allumage (Addin Restore). S'il y est deja, quel qu'il soit, on n'y touche pas,
@@ -98,8 +122,8 @@ inline void faire()
 #ifdef POSER_DOCUMENTS
     const int refus = machine();
     if (refus != ABSENT) { memo() = refus; return; }
-    const std::string docs = documents();
-    if (docs.empty()) return;
+    const std::vector<std::string> docs = documents();
+    if (docs.empty()) { memo() = SANS_DOSSIER; return; }
 #else
     std::string cartes;
     if (!lire("/proc/asound/cards", cartes) || cartes.find("MPC LIVE III") == std::string::npos) { memo() = AUTRE_MACHINE; return; }
@@ -112,7 +136,10 @@ inline void faire()
         !copier(src + "retirer.sh", dst + "retirer.sh", 0755) || !copier(src + "boutons_pistes.bin", dst + "boutons_pistes.so", 0755))
         return;
 #ifdef POSER_DOCUMENTS
-    if (!redemarrage(src, docs)) return;
+    if (!ecrire(dst + "dossiers.txt", docs)) return;
+    bool un = false;
+    for (const auto& d : docs) un = redemarrage(src, d) || un;
+    if (!un) return;
     sync();
     memo() = REDEMARRER;
 #else

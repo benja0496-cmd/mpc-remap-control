@@ -242,6 +242,25 @@ static int copier(const char *de, const char *vers)   // 1 : copie ; 0 : deja pa
     return r;
 }
 
+#ifdef POSER_DOCUMENTS
+static int poser_script(const char *dos, const char *devices)
+{
+    static const char *const f[] = { "boutonsPistes.lua", "boutonsPistes.ini" };
+    char d[600], de[600], v[700];
+    int ok = 1;
+    snprintf(d, sizeof d, "%s/BoutonsPistes", devices);
+    if (mkdir(d, 0755) && errno != EEXIST) { logf_("ERREUR dossier du script non cree : %s", d); return 0; }
+    for (int j = 0; j < 2; j++) {
+        snprintf(de, sizeof de, "%s/%s", dos, f[j]);
+        snprintf(v, sizeof v, "%s/%s", d, f[j]);
+        int r = copier(de, v);
+        if (r) logf_(r > 0 ? "script mis a jour : %s" : "ERREUR script non copie : %s", v);
+        if (r < 0) ok = 0;
+    }
+    return ok;
+}
+#endif
+
 #ifdef DOCUMENTS                            // machines 32 bits (build_32.sh) : pas d'installateur pour tout remettre si MPC plante
 #ifndef ATTENTE
 #define ATTENTE 40
@@ -290,6 +309,17 @@ __attribute__((constructor)) static void preparer(void)
     snprintf(vers, sizeof vers, "%s/boutons.conf", dos);
     static const char *const anciens[] = { "/data/mpc-addins/boutons-pistes/boutons.conf", "/data/boutons-sauvegarde/boutons.conf" };
     for (int i = 0; i < 2 && access(vers, F_OK); i++) if (copier(anciens[i], vers) == 1) logf_("reglages repris de %s", anciens[i]);
+#ifdef POSER_DOCUMENTS                         // le plugin a note tous les dossiers qu'il a trouves
+    snprintf(vers, sizeof vers, "%s/dossiers.txt", dos);
+    FILE *liste = fopen(vers, "re");
+    int poses = 0;
+    while (liste && fgets(vers, 480, liste)) {
+        vers[strcspn(vers, "\n")] = 0;
+        if (*vers == '/' && !access(vers, W_OK)) poses += poser_script(dos, vers);
+    }
+    if (liste) fclose(liste);
+    if (poses) return;
+#endif
     static const char *const disques[] = { DISQUES };
     for (int i = 0; i < NDISQUES; i++) {
         snprintf(vers, sizeof vers, "%s/" DOCUMENTS "/Devices", disques[i]);
