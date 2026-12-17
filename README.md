@@ -4,7 +4,7 @@
 
 Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III or Akai Force, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
 
-**⬇ Download:** [MPC Live III, version 1.6](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) (ready to copy) · [Akai Force, version 1.5](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). Both for MPC OS 3.11 ([install steps](#install)).
+**⬇ Download:** [MPC Live III, version 1.6](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) (ready to copy) · [Akai Force, version 1.7](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.7.tar.gz) · [MPC Live, Live II, One, One+, X, X SE: test version](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_gen1_v1.7.tar.gz). For MPC OS 3.11 ([install steps](#install)).
 
 By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
@@ -32,18 +32,25 @@ Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped. Setting
 
 ### On the Akai Force
 
-Same plugin, with the Force's own 39 buttons: Navigate, Matrix, Clip, Mixer, Master, Step Seq, Launch, the arrows, the 8 scene buttons and more. They all keep their original function until you change them. Two functions are missing because the Force does not have the matching hardware: **Step buttons** and **Track Select** (bank A to D). Play, Stop, Rec, Menu, Shift, the Track Select and Track Assign buttons and the Q-Links are never remapped.
+Same plugin, with the Force's own 39 buttons: Navigate, Matrix, Clip, Mixer, Master, Step Seq, Launch, the arrows, the 8 scene buttons and more. They all keep their original function until you change them. Three functions are missing because the Force does not have the matching hardware: **Step** (Prev / Next), **Step buttons** and **Track Select** (bank A to D). Play, Stop, Rec, Menu, Shift, the Track Select and Track Assign buttons and the Q-Links are never remapped.
 
 | Force buttons | Navigation |
 | --- | --- |
 | ![Force button list](images/force_buttons.png) | ![Force navigation list](images/force_navigation.png) |
 
+### On the first-generation MPCs (test version)
+
+For the MPC Live, Live II, One, One+, X and X SE. 42 buttons; one that your model does not have simply does nothing. **Step** (Prev / Next), **Step buttons** and **Track Select** are missing here too. The MPC Key 61, Key 37, One G2, Key 37 G2 and XL number their buttons differently and are not supported yet.
+
+![Button list of the first-generation version](images/gen1_buttons.png)
+
 ## Status
 
-For the **MPC Live III (Gen2, 64-bit)** and the **Akai Force (32-bit)**, with MPC OS 3.11. Each package refuses to install on another machine.
+Each package checks the machine and refuses to install on another one.
 
 - **MPC Live III:** version 1.6, the ready-to-copy package included, is confirmed working by its author; version 1.3 is also reported working on a second MPC Live III. More reports are welcome: open an [issue](../../issues).
-- **Akai Force:** an earlier build was tried by the author on a Force and works, a little slower than the Live III when changing windows. The 1.5 package passed the simulations but has no device report yet.
+- **Akai Force:** an earlier build was tried by the author on a Force and works, a little slower than the Live III when changing windows. The 1.7 package passed the simulations but has no device report yet.
+- **MPC Live, Live II, One, One+, X, X SE:** **never run on a real device so far.** It passed the simulations, and the installer puts everything back if the MPC program does not start correctly. Testers wanted: please open an [issue](../../issues) with your model, your MPC OS version and the text the installer printed.
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
 **Use it at your own risk.** It loads a library into the MPC program and needs root access. It is not made or supported by Akai / inMusic. Save your project first: the installer restarts the MPC program.
@@ -81,16 +88,27 @@ ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.6.tar.gz && sh mpc
 
 ### Akai Force
 
-Download [`mpc_remap_control_force_v1.5.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz), then:
+Download [`mpc_remap_control_force_v1.7.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.7.tar.gz), then:
 
 ```sh
-scp mpc_remap_control_force_v1.5.tar.gz root@FORCE_ADDRESS:/tmp/
-ssh root@FORCE_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_force_v1.5.tar.gz && sh mpc_remap_control_force_v1.5/installer.sh'
+scp mpc_remap_control_force_v1.7.tar.gz root@FORCE_ADDRESS:/tmp/
+ssh root@FORCE_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_force_v1.7.tar.gz && sh mpc_remap_control_force_v1.7/installer.sh'
 ```
 
 The Force must run without MockbaMod: take its SD card out and restart first.
 
-On the Force, run the installer: copying the plugin folder by hand is not enough there, it would say "Module missing".
+### MPC Live, Live II, One, One+, X, X SE (test version)
+
+Download [`mpc_remap_control_gen1_v1.7.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_gen1_v1.7.tar.gz), then:
+
+```sh
+scp mpc_remap_control_gen1_v1.7.tar.gz root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_gen1_v1.7.tar.gz && sh mpc_remap_control_gen1_v1.7/installer.sh'
+```
+
+MPC OS 3.10.1 is the minimum, 3.11 is recommended.
+
+On these machines and on the Force, run the installer: copying the plugin folder by hand is not enough, it would say "Module missing".
 
 ### Good to know
 
@@ -115,9 +133,10 @@ ssh root@MPC_ADDRESS 'sh /data/mpc-addins/boutons-pistes/retirer.sh'
 ```sh
 git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk sdk
 MPC_SDK=$PWD/sdk sh build.sh              # MPC Live III; needs python3 + Pillow and aarch64-linux-gnu-gcc
-MPC_SDK=$PWD/sdk sh build_force.sh        # Akai Force, from the same sources
+MPC_SDK=$PWD/sdk sh build_32.sh force     # Akai Force, from the same sources
+MPC_SDK=$PWD/sdk sh build_32.sh gen1      # MPC Live, Live II, One, X
 lua5.4 test/t3.lua; lua5.4 test/t12.lua; lua5.4 test/langue.lua   # script, against a simulated MPC
-bash test/run.sh; bash test/simu_force.sh # installers, in a simulated system (needs busybox)
+bash test/run.sh; bash test/simu_32.sh gen1 # installers, in a simulated system (needs busybox)
 OPEN_MPC=<checkout of open-mpc/mpc-vst-plugins> sh catalog/build.sh 1.0.0   # packages in the Open MPC catalog format (not published yet)
 ```
 
@@ -141,8 +160,9 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **Se déplacer :** pistes, pas et matrice de clips, par 1, 4, 8 (et 16 pour les pistes et les pas).
 - **Boutons Step (nouveau en 1.3) :** passer les 16 boutons en Track Arm, Track Select, Track Mute, Clip Launch… d'un seul appui.
 - **Track Select (nouveau en 1.3) :** ouvrir l'écran sur la banque A, B, C ou D.
-- **Akai Force :** même plugin avec ses 39 boutons, sans « Boutons Step » ni « Track Select ».
+- **Akai Force :** même plugin avec ses 39 boutons, sans « Step », « Boutons Step » ni « Track Select ».
+- **MPC Live, Live II, One, One+, X, X SE :** [version de test](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_gen1_v1.7.tar.gz), jamais essayée sur une vraie machine pour l'instant. Vos retours sont les bienvenus.
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Pour la MPC Live III et l'Akai Force sous MPC OS 3.11 uniquement, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger : [MPC Live III, version 1.6, prête à copier](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) ou [Akai Force, version 1.5](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). **Après la première ouverture du plugin, il faut éteindre puis rallumer la MPC Live III** : les boutons ne changent pas avant. L'installation est décrite plus haut, dans *Install*.
+Pour MPC OS 3.11, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger : [MPC Live III, version 1.6, prête à copier](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) ou [Akai Force, version 1.7](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.7.tar.gz). **Après la première ouverture du plugin, il faut éteindre puis rallumer la MPC Live III** : les boutons ne changent pas avant. L'installation est décrite plus haut, dans *Install*.

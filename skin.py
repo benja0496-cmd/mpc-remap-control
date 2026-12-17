@@ -3,7 +3,7 @@ import sys,os,shutil
 SDK=os.environ["MPC_SDK"]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[SDK+"/tools",HERE]
 import gen_ui as G, spec
 from PIL import Image,ImageDraw,ImageFont
-OUT=SDK+"/plugins/%s/skins"%("BoutonsForce" if spec.FORCE else "Boutons"); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+OUT=SDK+"/plugins/%s/skins"%({"live3":"Boutons","force":"BoutonsForce","gen1":"BoutonsGen1"}[spec.MACHINE]); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 BG,CARD,FIELD,LINE,TXT,MUT,RED,GRN,ORG=("#17181b","#24262b","#15161a","#3a3d45","#ffffff","#a9adb8","#e81f40","#37c97b","#f2a33a")
 KEY="#2b2e35"
 F=lambda w,h:ImageFont.truetype(SDK+"/tools/fonts/TitilliumWeb-%s.ttf"%w,h)
