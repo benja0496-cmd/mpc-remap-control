@@ -55,6 +55,8 @@ For the **MPC Live III (Gen2, 64-bit)** and the **Akai Force (32-bit)**, with MP
 
 ### MPC Live III: ready to copy
 
+> **A restart is needed after you open the plugin for the first time.** Until then, the buttons do not change. Open the plugin once, save your project, switch the MPC off, then on.
+
 1. Download [`MPC-Remap-Control-Live-III-1.6.zip`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) and unzip it.
 2. Copy the folder that is inside `portable` into `VST2 Plugins` on your MPC, with an SFTP program or with these two lines (your MPC's address instead of `MPC_ADDRESS`):
 
@@ -143,4 +145,4 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Pour la MPC Live III et l'Akai Force sous MPC OS 3.11 uniquement, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger : [MPC Live III, version 1.6, prête à copier](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) ou [Akai Force, version 1.5](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). L'installation est décrite plus haut, dans *Install*.
+Pour la MPC Live III et l'Akai Force sous MPC OS 3.11 uniquement, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger : [MPC Live III, version 1.6, prête à copier](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) ou [Akai Force, version 1.5](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). **Après la première ouverture du plugin, il faut éteindre puis rallumer la MPC Live III** : les boutons ne changent pas avant. L'installation est décrite plus haut, dans *Install*.
