@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control 1.7 pour Akai Force : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 1.8 pour Akai Force : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -117,7 +117,13 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.7 Force est active. / RESULT: version 1.7 for Force is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.8 Force est active. / RESULT: version 1.8 for Force is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
-if [ -f "$DEV/Addin Restore/addin_restore.lua" ]; then echo "PERMANENT : oui / yes (Addin Restore)"
-else echo "PERMANENT : pas encore, il manque le patch MPC Add-Ins (Addin Restore). / Not yet: install Addin Restore to keep it after a reboot."; fi
+# 4. Le script qui recharge les modules a l'allumage (Addin Restore). Celui d'un autre est laisse tel quel.
+AR="$DEV/Addin Restore"
+if [ ! -f "$AR/addin_restore.lua" ] || [ -f "$AR/mpc-remap-control.txt" ]; then
+  mkdir -p "$AR"; cp Restore/mpc-remap-control.txt "$AR/"; cp Restore/addin_restore.bin "$AR/addin_restore.so"; chmod 755 "$AR/addin_restore.so"
+  cp Restore/addin_restore.lua Restore/addin_restore.ini "$AR/"
+fi
+sync
+echo "PERMANENT : oui. A l'allumage, MPC demarre puis se relance une fois tout seul. / Yes: after power on, MPC restarts once by itself."

@@ -96,7 +96,7 @@ assert len({n for _,n in BOUTONS})==len(BOUTONS) and all(i<1000 for i,_ in ACTIO
 # ---- anglais : phrases entieres, puis morceaux. Tout texte francais oublie arrete la fabrication.
 EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retour":"Back","APPRENDRE":"LEARN","puis appuie sur un vrai bouton":"then press a real button",
 "J'ÉCOUTE…":"LISTENING…","appuie sur le bouton à régler":"press the button to set up","Module absent":"Module missing","à réinstaller":"reinstall it","Actif":"Active","les réglages s'appliquent":"settings are applied",
-"Redémarre la MPC":"Restart the MPC","éteins puis rallume":"power it off, then on","manque : voir GitHub":"missing: see GitHub","Autre machine":"Wrong device","MPC Live III seulement":"MPC Live III only",
+"Redémarre la MPC":"Restart the MPC","éteins puis rallume":"power it off, then on","à retirer d'abord":"remove it first","voir GitHub":"see GitHub","manque : voir GitHub":"missing: see GitHub","Autre machine":"Wrong device","MPC Live III seulement":"MPC Live III only",
 "Script absent":"Script missing","voir Enhancements":"see Enhancements","Désactivé":"Disabled","fonctions d'origine":"original functions","Bouton à régler":"Button to set up",
 "Appui":"Press","Double appui":"Double press","Appui long":"Long press","Shift + bouton":"Shift + button","un appui normal":"a normal press","deux appuis rapides":"two quick presses",
 "bouton maintenu une demi-seconde":"button held for half a second","Shift tenu, puis le bouton":"hold Shift, then the button","Language / Langue":"Language / Langue","La langue de cet écran.":"The language of this screen.",
@@ -162,5 +162,7 @@ if __name__=="__main__":
                     ("short A_LARGE","NA",lambda l:map(str,largeurs(l))),("char *const A_NOM","NA",lambda l:[q(tr(t,l)) for _,t in ACTIONS])):
         o.append("static const %s[2][%s] = {%s};"%(nom,n,", ".join("{"+", ".join(f(l))+"}" for l in (0,1))))
     o+=["#endif","#endif"]
+    if FORCE: o+=['#define POSER_DOCUMENTS "Force Documents"','#define POSER_CODES " ADA2 "','#define POSER_CARTE "Force"']
+    if GEN1: o+=['#define POSER_DOCUMENTS "MPC Documents"','#define POSER_CODES " ACV8 ACVB ACVA ACVA2 ACV5 ACV5S "']
     open("table.h","w").write("\n".join(o)+"\n")
     open("vues.lua.txt","w").write("\n".join('  [%d] = "%s",'%(10+i,v) for i,v in enumerate(VUES)))

@@ -3,9 +3,10 @@
 set -e
 cd "$(dirname "$0")"
 : "${MPC_SDK:?set MPC_SDK to the folder of the MPC Plugin SDK}"
-case "${1:-}" in force) D=BoutonsForce; M="Akai Force" ;; gen1) D=BoutonsGen1; M="MPC Live, Live II, One and X" ;; *) echo "usage: build_32.sh force|gen1"; exit 1 ;; esac
+case "${1:-}" in force) D=BoutonsForce; M="Akai Force"; DOC="Force Documents"; Z=MPC-Remap-Control-Force-1.8 ;;
+  gen1) D=BoutonsGen1; M="MPC Live, Live II, One and X"; DOC="MPC Documents"; Z=MPC-Remap-Control-Gen1-1.8 ;; *) echo "usage: build_32.sh force|gen1"; exit 1 ;; esac
 export MPC_SDK MACHINE=$1
-N=mpc_remap_control_$1_v1.7; K=$PWD/pkg/$N
+N=mpc_remap_control_$1_v1.8; K=$PWD/pkg/$N
 grep -qx "scriptVersion=1.0" "$K/boutonsPistes.ini" || { echo "boutonsPistes.ini: scriptVersion must be 1.0"; exit 1; }
 OUT="ABRACADABJA - VST - MPC Remap Control"
 P=$MPC_SDK/plugins/$D
@@ -19,10 +20,21 @@ cp plugin/README.md "$P/"; cp plugin/src/Boutons.cpp plugin/src/poser.h "$W/tabl
 python3 force/lua.py pkg/mpc_remap_control_v1.6/boutonsPistes.lua "$K/boutonsPistes.lua" $1
 # zig, as the SDK does: the Force has an older glibc than a desktop cross-compiler links against.
 ZIG="$MPC_SDK/.sdk-tools/zigenv/bin/python -m ziglang"
-$ZIG cc -target arm-linux-gnueabihf.2.31 -mcpu=cortex_a17 -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-const-variable \
-  -fPIC -shared -fvisibility=hidden -Wl,-z,defs -s -o "$K/boutons_pistes.so" "$W/boutons4.c" -lpthread -ldl
-python3 force/glibc.py "$K/boutons_pistes.so" "$P/build/$OUT/VST/boutons-arm32.so"
+module() { $ZIG cc -target arm-linux-gnueabihf.2.31 -mcpu=cortex_a17 -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-const-variable \
+  -fPIC -shared -fvisibility=hidden -Wl,-z,defs -s "$@" -lpthread -ldl; }
+module -o "$K/boutons_pistes.so" "$W/boutons4.c"
+module -DCATALOGUE -DDOCUMENTS="\"$DOC\"" -o "$W/boutons_pistes.bin" "$W/boutons4.c"
+rm -rf "$K/Restore"; mkdir "$K/Restore"                       # Addin Restore (MIT, sd88me), loads the module at power on
+module -o "$K/Restore/addin_restore.bin" restore/addin_restore.c
+cp restore/addin_restore.lua restore/addin_restore.ini restore/LICENSE "$K/Restore/"
+echo "Addin Restore 1.3.0 by sd88me (MIT), put here by MPC Remap Control. https://github.com/open-mpc/mpc-vst-plugins" > "$K/Restore/mpc-remap-control.txt"
+python3 force/glibc.py "$K/boutons_pistes.so" "$W/boutons_pistes.bin" "$K/Restore/addin_restore.bin" "$P/build/$OUT/VST/boutons-arm32.so"
 rm -rf "${K:?}/$OUT"; cp -r "$P/build/$OUT" "$K/"
 cp LICENSE "$K/"
 tar czf $N.tar.gz -C pkg $N
-echo "Done: $N.tar.gz"
+# The ready-to-copy version: the same plugin with the module inside (plugin/src/poser.h).
+B="$W/zip"; Q="$B/$Z/portable/$OUT"; mkdir -p "$Q"; cp -r "$K/$OUT/." "$Q/"; mkdir "$Q/Module"
+cp "$K/boutonsPistes.lua" "$K/boutonsPistes.ini" "$K/retirer.sh" "$W/boutons_pistes.bin" "$Q/Module/"; cp -r "$K/Restore" "$Q/Module/"
+sed "s/@MACHINE@/$M/g; s/@DOC@/$DOC/g" plugin/INSTALL_32.txt > "$B/$Z/INSTALL.txt"; cp LICENSE "$B/$Z/"
+rm -f "$Z.zip"; (cd "$B" && python3 -m zipfile -c "$OLDPWD/$Z.zip" "$Z")
+echo "Done: $N.tar.gz and $Z.zip"

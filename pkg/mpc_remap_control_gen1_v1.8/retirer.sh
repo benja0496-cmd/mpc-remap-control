@@ -3,13 +3,13 @@
 SO=/data/mpc-addins/boutons-pistes/boutons_pistes.so
 DD=/run/systemd/system/acvs.service.d
 C=$DD/90-mpc-addins.conf
-# Disque interne de la Force : celui qui contient "Force Documents"
+# Disque interne : celui qui contient "MPC Documents"
 R=""
-for d in /sdcard /nvme /storage /data /media/az01-internal /media/az01-internal-sd; do
-  if [ -z "$R" ] && [ -d "$d/Force Documents" ]; then R=$d; fi
+for d in /sdcard /nvme /storage /data/UserData /data /media/az01-internal /media/az01-internal-sd; do
+  if [ -z "$R" ] && [ -d "$d/MPC Documents" ]; then R=$d; fi
 done
-[ -n "$R" ] || { echo "dossier Force Documents introuvable / not found"; exit 1; }
-D="$R/Force Documents/Devices/BoutonsPistes"
+[ -n "$R" ] || { echo "dossier MPC Documents introuvable / not found"; exit 1; }
+D="$R/MPC Documents/Devices/BoutonsPistes"
 SAVE=/data/boutons-sauvegarde
 if [ -f "$C" ]; then
   sed -i "/^Environment=LD_PRELOAD=/{s#:$SO##;s#=$SO:#=#;s#=$SO\$#=#;}" "$C"
@@ -20,6 +20,8 @@ if [ -f "$SAVE/remettre_remap.sh" ]; then sh "$SAVE/remettre_remap.sh" && echo "
 mkdir -p "$SAVE"
 cp /data/mpc-addins/boutons-pistes/boutons.conf "$SAVE/" 2>/dev/null   # reglages gardes pour une reinstallation
 rm -rf /data/mpc-addins/boutons-pistes /data/boutons_pistes
+AR="$R/MPC Documents/Devices/Addin Restore"      # retire s'il vient de nous et si aucun autre module n'en a besoin
+if [ -f "$AR/mpc-remap-control.txt" ] && [ -z "$(ls -A /data/mpc-addins 2>/dev/null)" ]; then rm -rf "${AR:?}"; fi
 for d in "$R" /sdcard /nvme /storage /data /media/*; do for n in "VST2 Plugins" Synths; do
   for p in "ABRACADABJA - VST - MPC Remap Control" "AA Utility - VST - Boutons" "Perso - VST - Boutons"; do
     if [ -d "$d/$n/$p" ]; then rm -rf "${d:?}/$n/$p"; fi

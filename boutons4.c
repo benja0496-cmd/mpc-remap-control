@@ -242,6 +242,33 @@ static int copier(const char *de, const char *vers)   // 1 : copie ; 0 : deja pa
     return r;
 }
 
+#ifdef DOCUMENTS                            // machines 32 bits (build_32.sh) : pas d'installateur pour tout remettre si MPC plante
+#ifndef ATTENTE
+#define ATTENTE 40
+#endif
+static char essais[500];
+static void *tient(void *u) { (void)u; sleep(ATTENTE); unlink(essais); return NULL; }   // MPC tourne toujours : tout va bien
+// 3 demarrages de suite sans tenir 40 secondes : le module ne fait rien cette fois, MPC reste utilisable.
+static void securite(const char *dos)
+{
+    snprintf(essais, sizeof essais, "%s/demarrage.txt", dos);
+    int n = 0;
+    FILE *f = fopen(essais, "re");
+    if (f) { if (fscanf(f, "%d", &n) != 1) n = 0; fclose(f); }
+    if (n >= 3) { inerte = 1; logf_("SECURITE : MPC s'est arrete 3 fois au demarrage, module mis en pause cette fois"); }
+    else if ((f = fopen(essais, "we"))) { fprintf(f, "%d\n", n + 1); fflush(f); fsync(fileno(f)); fclose(f); }
+    pthread_t t;
+    if (!pthread_create(&t, NULL, tient, NULL)) pthread_detach(t);
+}
+#define DISQUES "/sdcard", "/nvme", "/storage", "/data/UserData", "/data", "/media/az01-internal", "/media/az01-internal-sd"
+#define NDISQUES 7
+#else
+#define DOCUMENTS "MPC Documents"
+#define DISQUES "/nvme", "/sdcard", "/storage"
+#define NDISQUES 3
+#define securite(d) ((void)0)
+#endif
+
 __attribute__((constructor)) static void preparer(void)
 {
     char exe[256], dos[400], de[600], vers[600];
@@ -259,12 +286,13 @@ __attribute__((constructor)) static void preparer(void)
         return;
     }
     snprintf(dos, sizeof dos, "%.*s", (int)(strrchr(d.dli_fname, '/') - d.dli_fname), d.dli_fname);
+    securite(dos);
     snprintf(vers, sizeof vers, "%s/boutons.conf", dos);
     static const char *const anciens[] = { "/data/mpc-addins/boutons-pistes/boutons.conf", "/data/boutons-sauvegarde/boutons.conf" };
     for (int i = 0; i < 2 && access(vers, F_OK); i++) if (copier(anciens[i], vers) == 1) logf_("reglages repris de %s", anciens[i]);
-    static const char *const disques[] = { "/nvme", "/sdcard", "/storage" };
-    for (int i = 0; i < 3; i++) {
-        snprintf(vers, sizeof vers, "%s/MPC Documents/Devices", disques[i]);
+    static const char *const disques[] = { DISQUES };
+    for (int i = 0; i < NDISQUES; i++) {
+        snprintf(vers, sizeof vers, "%s/" DOCUMENTS "/Devices", disques[i]);
         if (access(vers, W_OK)) continue;
         strcat(vers, "/BoutonsPistes");
         if (mkdir(vers, 0755) && errno != EEXIST) { logf_("ERREUR dossier du script non cree"); return; }
@@ -278,7 +306,7 @@ __attribute__((constructor)) static void preparer(void)
         }
         return;
     }
-    logf_("ERREUR dossier MPC Documents/Devices introuvable");
+    logf_("ERREUR dossier " DOCUMENTS "/Devices introuvable");
 }
 #endif
 

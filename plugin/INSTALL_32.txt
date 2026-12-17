@@ -1,0 +1,22 @@
+MPC REMAP CONTROL 1.8 for @MACHINE@ (MPC OS 3.11) - ready to copy
+====================================================================
+Nothing else to install. You need, once: Preferences > Enhancements on the device:
+Enable Enhancements, External Plugin Support, Unverified Controller Scripts, Developer Mode. MockbaMod must not be running.
+
+1. Copy the folder that is inside "portable" into your "VST2 Plugins" folder. From this folder, with your device's address:
+     scp -r portable root@ADDRESS:/tmp/
+     ssh root@ADDRESS "rm -rf /sdcard/VST2*/ABRACADABJA*Remap*; cp -r /tmp/portable/ABRACADABJA* /sdcard/VST2*/"
+   An SFTP program works too. To update with one, delete the old folder first, do not copy over it while MPC is running.
+2. Add the plugin "MPC Remap Control" (developer ABRACADABJA) to a plugin track. It says "Restart the MPC".
+3. Save your project, switch the device off, then on. It restarts its program once by itself. The plugin then says "Active".
+
+What it writes: the module in /data/mpc-addins/boutons-pistes (your settings too, in boutons.conf), and two controller scripts in
+@DOC@/Devices: BoutonsPistes, and Addin Restore (by sd88me), which loads the module at power on.
+If the MPC program stops 3 times in a row just after starting, the module pauses itself so that the device stays usable.
+
+Remove everything: ssh root@ADDRESS "sh /data/mpc-addins/boutons-pistes/retirer.sh"
+
+EN FRANCAIS
+1. Copiez le dossier qui est dans "portable" vers "VST2 Plugins" (les deux commandes ci-dessus).
+2. Ajoutez le plugin a une piste. Il affiche "Restart the MPC".
+3. Enregistrez votre projet, eteignez puis rallumez. Le programme se relance une fois tout seul, puis le plugin dit "Active".
