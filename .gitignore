@@ -7,3 +7,8 @@ vues.lua.txt
 pkg/mpc_remap_control_v1.5/LICENSE
 /dist/
 /catalog/out/
+/mpc_remap_control_force_v1.5.tar.gz
+pkg/mpc_remap_control_force_v1.5/boutons_pistes.so
+pkg/mpc_remap_control_force_v1.5/boutonsPistes.lua
+pkg/mpc_remap_control_force_v1.5/LICENSE
+pkg/mpc_remap_control_force_v1.5/ABRACADABJA - VST - MPC Remap Control/

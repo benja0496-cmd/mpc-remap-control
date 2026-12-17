@@ -3,7 +3,7 @@ import sys,os,shutil
 SDK=os.environ["MPC_SDK"]; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[SDK+"/tools",HERE]
 import gen_ui as G, spec
 from PIL import Image,ImageDraw,ImageFont
-OUT=SDK+"/plugins/Boutons/skins"; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+OUT=SDK+"/plugins/%s/skins"%("BoutonsForce" if spec.FORCE else "Boutons"); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 BG,CARD,FIELD,LINE,TXT,MUT,RED,GRN,ORG=("#17181b","#24262b","#15161a","#3a3d45","#ffffff","#a9adb8","#e81f40","#37c97b","#f2a33a")
 KEY="#2b2e35"
 F=lambda w,h:ImageFont.truetype(SDK+"/tools/fonts/TitilliumWeb-%s.ttf"%w,h)
@@ -54,7 +54,7 @@ for LG in (0,1):
     for i,(a,b) in enumerate([("Language / Langue","La langue de cet écran."),("Remappage","Coupe tous les réglages d'un coup. Les boutons retrouvent leur fonction d'origine."),
      ("Remettre ce bouton","Le bouton choisi sur la page MAPPING reprend le réglage de départ."),("Tout remettre","Tous les boutons reprennent leur réglage de départ.")]):
         y=OY(i); put(card(ROWW,100,CARD),ROWX,y); text(bg,(ROWX+24,y+33),a,"SemiBold",30,TXT); text(bg,(ROWX+24,y+71),b,"Regular",23,MUT)
-    for i,t in enumerate(["« Origine » garde la fonction de la MPC. « Rien » rend le geste muet.","Play, Play Start, Stop, Rec, Overdub, Menu et Shift ne sont jamais remappés.",
+    for i,t in enumerate(["« Origine » garde la fonction de la MPC. « Rien » rend le geste muet.","Play, Stop, Rec, Menu, Shift et les boutons de pistes ne sont jamais remappés." if spec.FORCE else "Play, Play Start, Stop, Rec, Overdub, Menu et Shift ne sont jamais remappés.",
      "Les réglages restent actifs dans tous les projets, même sans ce plugin."]): text(bg,(48,484+i*44),t,"Regular",24,MUT)
     save(bg,N("page2"))
     button(N("actif_on"),200,76,GRN,GRN,"Activé",tc="#08130d"); button(N("actif_off"),200,76,FIELD,LINE,"Coupé")

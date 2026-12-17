@@ -58,19 +58,29 @@ QUESTIONS+=[("Track Select : quelle banque ?",[("%s (%d-%d)"%(b,16*i+1,16*i+16),
 QUESTIONS+=[("Boutons Step : quel mode ?",[(m,930+i) for i,m in enumerate(MODES_STEP) if m],None)]
 assert all(len(r)<=NQ for _,r,_ in QUESTIONS)
 V=lambda n:10+VUES.index(n)
+# MACHINE=force : boutons de l'Akai Force (mpc-sdk, controller-mode-midi, force.md), au depart tous d'origine.
+# Jamais remappes : Menu, Shift, Rec, Stop, Play, les boutons Track Select et Track Assign, les Q-Link.
+FORCE=os.environ.get("MACHINE")=="force"
+if FORCE:
+    BOUTONS=[("Navigate",0x00),("Knobs",0x01),("Matrix",0x03),("Note",0x04),("Master",0x05),("Clip",0x09),("Mixer",0x0B),("Step Seq",0x75),("Arp",0x76),("Launch",0x74),
+     ("Load",0x23),("Save",0x24),("Edit",0x25),("Copy",0x7A),("Delete",0x26),("Undo",0x43),("Tap Tempo",0x35),("Plus +",0x36),("Moins -",0x37),
+     ("Flèche haut",0x70),("Flèche bas",0x71),("Flèche gauche",0x72),("Flèche droite",0x73),
+     ("Select",0x34),("Mute",0x5B),("Solo",0x5C),("Rec Arm",0x5D),("Clip Stop",0x5E),("Stop All Clips",0x5F),("Crossfader A",0x7B),("Crossfader B",0x7C)]
+    BOUTONS+=[("Scène %d"%(i+1),0x38+i) for i in range(8)]
 # reglages de la v2 : appui, double, long, shift
 DEF={0x46:(V("Track Edit"),V("MIDI Learn"),V("Q-Link Edit"),V("Clip Editor")),0x44:(2,0,0,0),0x45:(3,0,0,0),0x47:(4,0,0,0),0x48:(5,0,0,0),
 0x70:(V("Clip Editor"),V("Clip Matrix"),0,0),0x21:(0,V("Step Sequencer"),0,0),0x6C:(54,0,0,0),0x6D:(55,0,0,0)}
 GESTES=["Appui","Double appui","Appui long","Shift + bouton"]
 STATUTS=["Module absent","Actif","Script absent","Désactivé"]
 LISTES=["Fermée","Boutons"]+GESTES+["Étape %d"%(i+1) for i in range(NE)]
+if FORCE: DEF={}
 ONGLETS=["Vues","Déplacement","Pistes","Macros"]
 def onglet(i): return 3 if 97<=i<128 else 1 if i>=900 else 2 if i>=128 or 65<=i<97 or i in (58,60,61,62,63,64) else 0 if i<2 or 10<=i<40 else 1
 # Case k de chaque onglet -> action ou question (1000+q). NC cases au plus, puis Origine, Rien, "aucun".
 MENU={Q(MIXER):"Mixer…",Q(PISTE):"Piste…",Q(STEP):"Step…",Q(MATRICE):"Matrice…",Q(TSEL):"Track Select…",Q(MSTEP):"Boutons Step…",Q(SUBMIX):"Submix…",Q(RETURN):"Return…",Q(SORTIE):"Master…"}
 nom=lambda a:MENU.get(a) or NOM[a].replace("Vue ","")
 CASES=[[(a,nom(a)) for a in [Q(MIXER)]+[10+i for i,v in enumerate(VUES) if v!="Track Mixer"]],
- [(a,nom(a)) for a in (Q(PISTE),Q(STEP),Q(MATRICE),Q(TSEL),Q(MSTEP),6,7,42,43,50,51,52,53)],[(a,nom(a)) for a in list(range(65,97))+[Q(SUBMIX),Q(RETURN),Q(SORTIE)]],[(97+i,nom(97+i)) for i in range(NM)]]
+ [(a,nom(a)) for a in (Q(PISTE),Q(STEP),Q(MATRICE),*(() if FORCE else (Q(TSEL),Q(MSTEP))),6,7,42,43,50,51,52,53)],[(a,nom(a)) for a in list(range(65,97))+[Q(SUBMIX),Q(RETURN),Q(SORTIE)]],[(97+i,nom(97+i)) for i in range(NM)]]
 NC=35; assert max(len(c) for c in CASES)<=NC
 assert len({n for _,n in BOUTONS})==len(BOUTONS) and all(i<1000 for i,_ in ACTIONS)
 # ---- anglais : phrases entieres, puis morceaux. Tout texte francais oublie arrete la fabrication.
@@ -84,6 +94,7 @@ EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retou
 "Tout remettre":"Reset all","Tous les boutons reprennent leur réglage de départ.":"Every button goes back to its default.",
 "« Origine » garde la fonction de la MPC. « Rien » rend le geste muet.":"\"Original\" keeps the MPC's function. \"Nothing\" makes the gesture do nothing.",
 "Play, Play Start, Stop, Rec, Overdub, Menu et Shift ne sont jamais remappés.":"Play, Play Start, Stop, Rec, Overdub, Menu and Shift are never remapped.",
+"Play, Stop, Rec, Menu, Shift et les boutons de pistes ne sont jamais remappés.":"Play, Stop, Rec, Menu, Shift and the track buttons are never remapped.",
 "Les réglages restent actifs dans tous les projets, même sans ce plugin.":"Settings stay active in every project, even without this plugin.",
 "Activé":"On","Coupé":"Off","Remettre":"Reset","Fait":"Done","Vues":"Views","Déplacement":"Navigation","Pistes":"Tracks","Laisser cette étape vide":"Leave this step empty",
 "Quel bouton veux-tu régler ?":"Which button do you want to set up?","Actuel :":"Now:","Vider la macro":"Clear macro","Vidée":"Cleared",
@@ -105,7 +116,7 @@ EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retou
 MOTS=[("Boutons Step >","Step buttons >"),("Matrice, haut : de combien de cases ?","Matrix, up: how many cells?"),("Matrice, bas : de combien de cases ?","Matrix, down: how many cells?"),("Matrice, gauche : de combien de cases ?","Matrix, left: how many cells?"),("Matrice, droite : de combien de cases ?","Matrix, right: how many cells?"),
 ("Matrice haut","Matrix up"),("Matrice bas","Matrix down"),("Matrice gauche","Matrix left"),("Matrice droite","Matrix right"),
 ("Piste précédente","Previous track"),("Piste suivante","Next track"),("Première piste","First track"),("Dernière piste","Last track"),("Preset précédent","Previous preset"),("Preset suivant","Next preset"),
-("Métronome","Metronome"),("Entrée/Sortie","I/O"),("Effets","Effects"),("> Send","> Sends"),("Effet ","Effect "),("Piste ","Track "),("Vue ",""),("Flèche ","Arrow "),("Moins -","Minus -"),
+("Métronome","Metronome"),("Entrée/Sortie","I/O"),("Effets","Effects"),("> Send","> Sends"),("Effet ","Effect "),("Piste ","Track "),("Vue ",""),("Flèche haut","Arrow up"),("Flèche bas","Arrow down"),("Flèche gauche","Arrow left"),("Flèche droite","Arrow right"),("Scène ","Scene "),("Flèche ","Arrow "),("Moins -","Minus -"),
 (" : que doit faire le bouton ?",": what should the button do?"),(" : de combien ?",": how many?"),(" de la macro : que faut-il faire ?"," of the macro: what should it do?"),("Étape ","Step ")]
 def tr(t,l):
     if not l: return t
