@@ -12,10 +12,10 @@ W=$(mktemp -d); cp spec.py skin.py boutons4.c "$W/"          # table.h differs: 
 mkdir -p "$P/src"
 (cd "$W" && python3 spec.py)
 sed 's/MPC Live III/Akai Force/' plugin/plugin.json > "$P/plugin.json"
-cp plugin/README.md "$P/"; cp plugin/src/Boutons.cpp "$W/table.h" "$P/src/"
+cp plugin/README.md "$P/"; cp plugin/src/Boutons.cpp plugin/src/poser.h "$W/table.h" "$P/src/"
 (cd "$W" && python3 skin.py)
 (cd "$MPC_SDK" && python3 tools/build.py plugins/BoutonsForce)
-python3 force/lua.py pkg/mpc_remap_control_v1.5/boutonsPistes.lua "$K/boutonsPistes.lua"
+python3 force/lua.py pkg/mpc_remap_control_v1.6/boutonsPistes.lua "$K/boutonsPistes.lua"
 # zig, as the SDK does: the Force has an older glibc than a desktop cross-compiler links against.
 ZIG="$MPC_SDK/.sdk-tools/zigenv/bin/python -m ziglang"
 $ZIG cc -target arm-linux-gnueabihf.2.31 -mcpu=cortex_a17 -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-const-variable \

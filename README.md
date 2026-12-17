@@ -4,7 +4,7 @@
 
 Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III or Akai Force, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
 
-**⬇ Download 1.5:** [MPC Live III](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.5.tar.gz) · [Akai Force](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz), both for MPC OS 3.11 ([install steps](#install)).
+**⬇ Download:** [MPC Live III, version 1.6](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) (ready to copy) · [Akai Force, version 1.5](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). Both for MPC OS 3.11 ([install steps](#install)).
 
 By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
@@ -42,7 +42,7 @@ Same plugin, with the Force's own 39 buttons: Navigate, Matrix, Clip, Mixer, Mas
 
 For the **MPC Live III (Gen2, 64-bit)** and the **Akai Force (32-bit)**, with MPC OS 3.11. Each package refuses to install on another machine.
 
-- **MPC Live III:** version 1.5 is confirmed working by its author; version 1.3 is also reported working on a second MPC Live III. More reports are welcome: open an [issue](../../issues).
+- **MPC Live III:** version 1.6, the ready-to-copy package included, is confirmed working by its author; version 1.3 is also reported working on a second MPC Live III. More reports are welcome: open an [issue](../../issues).
 - **Akai Force:** an earlier build was tried by the author on a Force and works, a little slower than the Live III when changing windows. The 1.5 package passed the simulations but has no device report yet.
 - Opening an insert effect has no script function, so the script taps the screen. It checks the track with the MPC before touching the slot. An MPC OS update that moves the mixer could break this part.
 
@@ -51,15 +51,35 @@ For the **MPC Live III (Gen2, 64-bit)** and the **Akai Force (32-bit)**, with MP
 ## Install
 
 1. On the MPC, in *Preferences > Enhancements*, turn on **Enable Enhancements**, **External Plugin Support**, **Unverified Controller Scripts** and **Developer Mode** (SSH).
-2. Download the package for your machine: [`mpc_remap_control_v1.5.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.5.tar.gz) (MPC Live III) or [`mpc_remap_control_force_v1.5.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz) (Akai Force).
-3. From a computer on the same network, with your MPC's address:
+2. Install [Addin Restore](https://github.com/open-mpc/mpc-vst-plugins/tree/main/tools/mpc_patch/addin_restore) once. It loads the module each time the MPC starts.
+
+### MPC Live III: ready to copy
+
+1. Download [`MPC-Remap-Control-Live-III-1.6.zip`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) and unzip it.
+2. Copy the folder that is inside `portable` into `VST2 Plugins` on your MPC, with an SFTP program or with these two lines (your MPC's address instead of `MPC_ADDRESS`):
 
 ```sh
-scp mpc_remap_control_v1.5.tar.gz root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.5.tar.gz && sh mpc_remap_control_v1.5/installer.sh'
+scp -r MPC-Remap-Control-Live-III-1.6/portable root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS "rm -rf '/nvme/VST2 Plugins/ABRACADABJA - VST - MPC Remap Control'; cp -r /tmp/portable/* '/nvme/VST2 Plugins/'"
 ```
 
-On an Akai Force:
+3. Add the plugin **MPC Remap Control** (developer **ABRACADABJA**, under External Plugins) to a plugin track and wait a few seconds. It puts its module in `/data/mpc-addins/boutons-pistes` and says "Restart the MPC".
+4. Save your project, switch the MPC off, then on. It restarts its program once by itself. The plugin then says "Active".
+
+To update, do the same steps. Your settings are kept.
+
+### MPC Live III: with the installer
+
+No reboot, and it puts everything back by itself if something fails. Download [`mpc_remap_control_v1.6.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.6.tar.gz), then:
+
+```sh
+scp mpc_remap_control_v1.6.tar.gz root@MPC_ADDRESS:/tmp/
+ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.6.tar.gz && sh mpc_remap_control_v1.6/installer.sh'
+```
+
+### Akai Force
+
+Download [`mpc_remap_control_force_v1.5.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz), then:
 
 ```sh
 scp mpc_remap_control_force_v1.5.tar.gz root@FORCE_ADDRESS:/tmp/
@@ -68,13 +88,11 @@ ssh root@FORCE_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_force_v1.5.tar.gz &
 
 The Force must run without MockbaMod: take its SD card out and restart first.
 
-Run the installer even if you already copied the plugin folder by hand: the plugin is only the screen, and it shows "Module missing" until the installer has loaded the part that reads the buttons. It finds your plugin folder by itself (internal or external drive).
+On the Force, run the installer: copying the plugin folder by hand is not enough there, it would say "Module missing".
 
-The installer keeps other preloaded modules, watches the MPC program for 40 seconds and puts everything back if something fails.
+### Good to know
 
-4. On the MPC, add the plugin **MPC Remap Control** (developer **ABRACADABJA**, under External Plugins) to a plugin track. It makes no sound. The language switch is on the **OPTIONS** page.
-
-After a reboot, the module is loaded again only if the [MPC Add-Ins patch (Addin Restore)](https://github.com/open-mpc/mpc-vst-plugins/tree/main/tools/mpc_patch/addin_restore) is installed.
+The installers keep other preloaded modules, watch the MPC program for 40 seconds and put everything back if something fails. The plugin makes no sound. The language switch is on its **OPTIONS** page.
 
 To remove everything:
 
@@ -125,4 +143,4 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Pour la MPC Live III et l'Akai Force sous MPC OS 3.11 uniquement, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger la version 1.5 : [MPC Live III](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.5.tar.gz) ou [Akai Force](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). L'installation est décrite plus haut, dans *Install*.
+Pour la MPC Live III et l'Akai Force sous MPC OS 3.11 uniquement, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger : [MPC Live III, version 1.6, prête à copier](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) ou [Akai Force, version 1.5](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_force_v1.5.tar.gz). L'installation est décrite plus haut, dans *Install*.

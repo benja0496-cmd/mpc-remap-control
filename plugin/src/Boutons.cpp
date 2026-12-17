@@ -3,6 +3,7 @@
 // n'ecrase donc jamais les reglages : apres un chargement, c'est toujours le module qui a raison.
 #include "mpc_plugin.h"
 #include "table.h"
+#include "poser.h"
 
 #include <atomic>
 #include <chrono>
@@ -38,7 +39,7 @@ public:
         for (auto& t : touched_) t.store(0);
         for (auto& t : pushed_) t.store(0);
         std::vector<std::string> b(B_NOM[0], B_NOM[0] + NB), a(A_NOM[0], A_NOM[0] + NA);
-        add(mpc::choiceParam("statut", "Statut", {"Module absent", "Actif", "Script absent", "Désactivé"}, 0));
+        add(mpc::choiceParam("statut", "Statut", {"Module absent", "Actif", "Script absent", "Désactivé", "Redémarre", "Addin Restore absent", "Autre machine"}, 0));
         add(mpc::boolParam("apprendre", "Apprendre", false));
         add(mpc::choiceParam("bouton", "Bouton", b, 0));
         add(mpc::choiceParam("appui", "Appui", a, 0));
@@ -235,6 +236,7 @@ private:
         int seen = -1;
         long long lookup = 0, resetAt = 0, closeAt = 0, dessin = 0;
         bool forcer = true;
+        poser::faire();
         while (!stop_.load())
         {
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
@@ -246,7 +248,7 @@ private:
                 if (c && c(0, 0, 0, 0) == 6) { ctl_ = c; seen = c(5, 0, 0, 0) >> 8; }
             }
             if (t < ignoreUntil_.load()) { closeAt = 0; push(kListe, 0); push(kQuestion, 0); push(kChoixFonction, kAucun); push(kChoixBouton, NB); push(kChoixQuestion, kSansReponse); forcer = true; continue; }
-            if (!ctl_) { push(kStatut, 0); push(kApprendre, 0); push(kListe, 0); continue; }
+            if (!ctl_) { push(kStatut, poser::etat()); push(kApprendre, 0); push(kListe, 0); continue; }
 
             if (changed(kLangue, t)) { ctl_(14, getInt(kLangue), 0, 0); forcer = true; }
             langue_ = ctl_(13, 0, 0, 0) == 1;

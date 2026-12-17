@@ -35,11 +35,12 @@ OY=lambda i:16+i*108                # rangees de la page OPTIONS
 for LG in (0,1):
     button(N("apprendre_off"),APP[2],APP[3],CARD,RED,"APPRENDRE","puis appuie sur un vrai bouton")
     button(N("apprendre_on"),APP[2],APP[3],RED,RED,"J'ÉCOUTE…","appuie sur le bouton à régler",TXT,"#ffffff")
-    st=[("Module absent","à réinstaller",RED),("Actif","les réglages s'appliquent",GRN),("Script absent","voir Enhancements",ORG),("Désactivé","fonctions d'origine",MUT)]
-    strip=Image.new("RGBA",(STA[2],STA[3]*4),(0,0,0,0))
+    st=[("Module absent","à réinstaller",RED),("Actif","les réglages s'appliquent",GRN),("Script absent","voir Enhancements",ORG),("Désactivé","fonctions d'origine",MUT),
+        ("Redémarre la MPC","éteins puis rallume",ORG),("Addin Restore","manque : voir GitHub",ORG),("Autre machine","MPC Live III seulement",RED)]
+    strip=Image.new("RGBA",(STA[2],STA[3]*len(st)),(0,0,0,0))
     for i,(a,b,c) in enumerate(st):
         im=card(STA[2],STA[3],CARD); ImageDraw.Draw(im).ellipse((22,30,40,48),fill=c)
-        text(im,(54,38),a,"SemiBold",27,TXT); text(im,(22,74),b,"Regular",22,MUT); strip.paste(im,(0,STA[3]*i))
+        text(im,(50,38),a,"SemiBold",27 if len(T(a))<15 else 24,TXT); text(im,(22,74),b,"Regular",22,MUT); strip.paste(im,(0,STA[3]*i))
     save(strip,N("statut"))
     bg=Image.new("RGB",(1280,628),BG)
     def put(im,x,y): bg.paste(im,(x,y),im)
@@ -177,7 +178,7 @@ kids.append(G.entry("question","question",D,"0 0 1280 628","Children","Show","Al
 defs.append(("liste fonctions",G.component_definition([],kids,"ff17181b")))
 def use(n,d,p,b,inv=None,foc="Yes"): return G.entry(n,d,D,"%d %d %d %d"%b,foc,"Show","Always",[("Data","Parameter %d"%p)],inv)
 p1=[*img2("page1"),use("apprendre","apprendre",1,APP),use("choix","choix bouton",2,(BTN[0],BTN[1]+38,BTN[2],66)),
- *film2("statut","statut",4,STA,"Parameter 0")]
+ *film2("statut","statut",len(spec.STATUTS),STA,"Parameter 0")]
 p1+=[use(spec.GESTES[g],"choix %d"%g,3+g,(ROWX+VALX,ROWY+g*ROWP+12,VALW,ROWH-24)) for g in range(4)]
 p1[-4:]=[x for g in range(4) for x in (ligne(g,0,ROWX+VALX+184,ROWY+g*ROWP+20,506),ligne(g,1,ROWX+VALX+184,ROWY+g*ROWP+52,506),p1[len(p1)-4+g])]
 p1+=[use("liste boutons","liste boutons",13,(0,0,1280,628),vis(1),"Children"),use("liste fonctions","liste fonctions",12,(0,0,1280,628),["RangedEnabling/2/5/%d/%s"%(NL,PL)],"Children")]

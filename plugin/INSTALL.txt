@@ -1,0 +1,23 @@
+MPC REMAP CONTROL 1.6 for MPC Live III (MPC OS 3.11) - ready to copy
+====================================================================
+You need, once:
+ - Preferences > Enhancements on the MPC: Enable Enhancements, External Plugin Support, Unverified Controller Scripts, Developer Mode.
+ - Addin Restore: https://github.com/open-mpc/mpc-vst-plugins/tree/main/tools/mpc_patch/addin_restore
+
+1. Copy the folder that is inside "portable" into your "VST2 Plugins" folder. From this folder, with your MPC's address:
+     scp -r portable root@MPC_ADDRESS:/tmp/
+     ssh root@MPC_ADDRESS "rm -rf '/nvme/VST2 Plugins/ABRACADABJA - VST - MPC Remap Control'; cp -r /tmp/portable/* '/nvme/VST2 Plugins/'"
+   An SFTP program works too. To update with one, delete the old folder first, do not copy over it while MPC is running.
+2. On the MPC, add the plugin "MPC Remap Control" (developer ABRACADABJA) to a plugin track. It says "Restart the MPC".
+3. Save your project, switch the MPC off, then on. It restarts its program once by itself. The plugin then says "Active".
+
+What it writes: the plugin copies its module to /data/mpc-addins/boutons-pistes, and the module copies its controller script to
+MPC Documents/Devices/BoutonsPistes. Your settings are in /data/mpc-addins/boutons-pistes/boutons.conf.
+
+Update: do the same three steps. Your settings are kept.
+Remove everything: ssh root@MPC_ADDRESS "sh /data/mpc-addins/boutons-pistes/retirer.sh"
+
+EN FRANCAIS
+1. Copiez le dossier qui est dans "portable" vers "VST2 Plugins" sur la MPC (les deux commandes ci-dessus).
+2. Ajoutez le plugin a une piste. Il affiche "Restart the MPC".
+3. Enregistrez votre projet, eteignez puis rallumez la MPC. Elle relance son programme une fois toute seule, puis le plugin dit "Active".

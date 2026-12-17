@@ -1,5 +1,5 @@
 -- Boutons Step : Set tenu + bouton, verification du mode
-local PK="pkg/mpc_remap_control_v1.5/boutonsPistes.lua"; local bad=0
+local PK="pkg/mpc_remap_control_v1.6/boutonsPistes.lua"; local bad=0
 local MODES={"Drum Seq","Note Seq","Step Edit","Note Length","Last Step","Automation","Clip Launch","Row Launch","Track Select","Track Arm","Track Mute","Pad Mute","Next Seq","Q-Link Pad Grid","Visuals","Edit Actions"}
 local function sim(o) o=o or {}
   local W={log={},mode=o.mode or "Drum Seq",msg="",set=false,pas=0,pop=o.pop or "No Popup"}; local function L(x) W.log[#W.log+1]=x end

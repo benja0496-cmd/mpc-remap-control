@@ -71,7 +71,7 @@ if FORCE:
 DEF={0x46:(V("Track Edit"),V("MIDI Learn"),V("Q-Link Edit"),V("Clip Editor")),0x44:(2,0,0,0),0x45:(3,0,0,0),0x47:(4,0,0,0),0x48:(5,0,0,0),
 0x70:(V("Clip Editor"),V("Clip Matrix"),0,0),0x21:(0,V("Step Sequencer"),0,0),0x6C:(54,0,0,0),0x6D:(55,0,0,0)}
 GESTES=["Appui","Double appui","Appui long","Shift + bouton"]
-STATUTS=["Module absent","Actif","Script absent","Désactivé"]
+STATUTS=["Module absent","Actif","Script absent","Désactivé","Redémarre la MPC","Addin Restore","Autre machine"]   # les 3 derniers : version a copier
 LISTES=["Fermée","Boutons"]+GESTES+["Étape %d"%(i+1) for i in range(NE)]
 if FORCE: DEF={}
 ONGLETS=["Vues","Déplacement","Pistes","Macros"]
@@ -86,6 +86,7 @@ assert len({n for _,n in BOUTONS})==len(BOUTONS) and all(i<1000 for i,_ in ACTIO
 # ---- anglais : phrases entieres, puis morceaux. Tout texte francais oublie arrete la fabrication.
 EN={"Origine":"Original","Rien":"Nothing","Vide":"Empty","Fermer":"Close","Retour":"Back","APPRENDRE":"LEARN","puis appuie sur un vrai bouton":"then press a real button",
 "J'ÉCOUTE…":"LISTENING…","appuie sur le bouton à régler":"press the button to set up","Module absent":"Module missing","à réinstaller":"reinstall it","Actif":"Active","les réglages s'appliquent":"settings are applied",
+"Redémarre la MPC":"Restart the MPC","éteins puis rallume":"power it off, then on","manque : voir GitHub":"missing: see GitHub","Autre machine":"Wrong device","MPC Live III seulement":"MPC Live III only",
 "Script absent":"Script missing","voir Enhancements":"see Enhancements","Désactivé":"Disabled","fonctions d'origine":"original functions","Bouton à régler":"Button to set up",
 "Appui":"Press","Double appui":"Double press","Appui long":"Long press","Shift + bouton":"Shift + button","un appui normal":"a normal press","deux appuis rapides":"two quick presses",
 "bouton maintenu une demi-seconde":"button held for half a second","Shift tenu, puis le bouton":"hold Shift, then the button","Language / Langue":"Language / Langue","La langue de cet écran.":"The language of this screen.",
