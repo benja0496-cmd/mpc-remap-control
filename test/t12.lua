@@ -32,7 +32,7 @@ local function mpcSim(o)
     engineMode=setmetatable({RequestModeChange=function(m) L("vue "..m); if not (o.refus and m=="Track Mixer") then dans(1,function() W.mode=m end) end end},{__index=function(_,k) if k=="CurrentMode" then return {value=W.mode} elseif k=="CurrentPopup" and not o.popnil then return {value=W.pop} end end})}
   boutonsPistes={midiOut={SendMIDICC=function()end},mappings={script={AddCCToScript=function()end}},timer={Start=function()end}}
   W.voir=function() if not o.suit then return end; for k,v in ipairs(vue) do if v==W.i then local x=(k-1)*160; if x<W.off then W.off=x elseif x+160>W.off+1280 then W.off=x-1120 end end end end
-  local pr=print; print=function() end; dofile("pkg/mpc_remap_control_v1.6/boutonsPistes.lua"); boutonsPistes.OnLoad(); print=pr
+  local pr=print; print=function() end; dofile("pkg/mpc_remap_control_v2.0/boutonsPistes.lua"); boutonsPistes.OnLoad(); print=pr
   W.tick=function(k) print=function(...) if o.v then pr(...) end end; for _=1,k do W.now=W.now+1; local r={}; for _,e in ipairs(W.pend) do if e[1]<=W.now then e[2]() else r[#r+1]=e end end; W.pend=r; boutonsPistes.HandleTimer() end print=pr end
   W.act=function(a) print=function()end; if a>=128 then boutonsPistes.HandleMIDICC(15,111,a//128) end boutonsPistes.HandleMIDICC(15,110,a%128); print=pr end
   W.macro=function(t) boutonsPistes.HandleMIDICC(15,112,#t); for _,a in ipairs(t) do W.act(a) end end
@@ -100,4 +100,12 @@ do local function mat(o) local W=mpcSim{n=32}; local M={c=o.c or 0,l=o.l or 0,x=
   v("bas",{seq={904}},0,1,0,0) v("bas x4",{seq={905}},0,4,0,0) v("bas x8, la vue suit",{seq={906}},0,8,0,4) v("haut au bord",{l=2,seq={902}},0,0,0,0) v("haut, la vue remonte",{l=10,y=10,seq={901}},0,6,0,6)
   v("droite x4",{seq={913}},4,0,0,0) v("droite x8",{seq={914}},8,0,1,0) v("gauche",{c=5,seq={908}},4,0,0,0) v("droite au bord",{c=24,x=19,seq={914}},26,0,19,0) v("gauche x8 bord",{c=3,seq={910}},0,0,0,0)
   v("appuis rapides, MPC lente",{lent=true,seq={904,904,912}},1,2,0,0) v("rien de choisi",{c=-1,l=-1,seq={904}},0,1,0,0) end
+do local ko=0   -- pistes 33 a 64 : les 11 choix, mixeur qui suit ou non
+  local function id(p,k) return 4096+16*(p-33)+k end
+  for p=33,64 do for _,k in ipairs{0,1,2,3,4,5,8,9,10,11,12} do for _,suit in ipairs{true,false} do
+    local W=mpcSim{n=64,suit=suit,start=(p*7)%64}; W.act(id(p,k)); W.tick(3000)
+    local l=table.concat(W.log,"+"); local v=k==0 and "" or k==1 and "vue Track Edit" or k<=5 and "vue Track Mixer+effet"..(k-1).."@P"..(p-1) or "vue Track Mixer"
+    if l~=v or W.i~=p-1 or (k>=8 and W.tab~=k-7) or not W.fini() then ko=ko+1; if ko<6 then print("ECHEC piste",p,k,suit,l,W.i,W.tab,W.msg) end end end end end
+  local W=mpcSim{n=30}; W.act(id(50,1)); W.tick(50); if not W.msg:find("50") or W.i~=0 then ko=ko+1 print("ECHEC absente",W.msg) end
+  bad=bad+ko; print(ko==0 and "ok    pistes 33 a 64 (704 essais)" or "ECHEC pistes") end
 print(bad==0 and "SCRIPT OK" or "ECHECS "..bad)

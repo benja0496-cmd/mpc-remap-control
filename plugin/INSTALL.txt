@@ -1,4 +1,4 @@
-MPC REMAP CONTROL 1.6 for MPC Live III (MPC OS 3.11) - ready to copy
+MPC REMAP CONTROL 2.0 for MPC Live III (MPC OS 3.11) - ready to copy
 ====================================================================
 You need, once:
  - Preferences > Enhancements on the MPC: Enable Enhancements, External Plugin Support, Unverified Controller Scripts, Developer Mode.

@@ -15,12 +15,12 @@
 
 namespace {
 enum P { kStatut = 0, kApprendre, kBouton, kAppui, kDouble, kLong, kShift, kActif, kRemettre, kToutRemettre, kListe, kOnglet, kChoixFonction, kChoixBouton,
-         kQuestion, kChoixQuestion, kPiste, kMacro, kEtape, kVider = kEtape + NE,
+         kBanque, kRond, kPiste, kMacro, kEtape, kVider = kEtape + NE,
          kTexte, kBus = kTexte + 2 * (4 + NM + 1),
          kLangue, kBoutonEn, kGesteEn, kEtapeEn = kGesteEn + 4, kPisteEn = kEtapeEn + NE, kNum };
 // ...En : les memes choix avec les noms anglais. L'ecran montre l'un ou l'autre selon la langue.
 //   // textes : 2 lignes par geste, par macro, et pour la macro affichee
-constexpr int kRetour = NQ, kSansReponse = NQ + 1;   // question sur une piste ; reponses speciales
+enum { T_PISTES = 2, T_SORTIES = 3 };   // onglets ou l'on choisit d'abord une piste ou une sortie
 constexpr int kAucun = NC + 2;   // case de repos : NC cases, Origine, Rien, aucun
 using Ctl = int (*)(int, int, int, int);
 int actionIndex(int id) { for (int i = 0; i < NA; ++i) if (A_ID[i] == id) return i; return 0; }
@@ -54,9 +54,10 @@ public:
         add(mpc::boolParam("remettre", "Remettre ce bouton", false));
         add(mpc::boolParam("tout", "Tout remettre", false));
         add(mpc::choiceParam("liste", "Liste", {"Fermée", "Boutons", "Appui", "Double appui", "Appui long", "Shift + bouton",
-            "Étape 1", "Étape 2", "Étape 3", "Étape 4"}, 0));
-        static_assert(NE == 4 && NO == 4, "listes a adapter");
-        add(mpc::choiceParam("onglet", "Onglet", {"Vues", "Déplacement", "Pistes", "Macros"}, 0));
+            "Étape 1", "Étape 2", "Étape 3", "Étape 4"
+            }, 0));
+        static_assert(NE == 4 && NO == 6, "listes a adapter");
+        add(mpc::choiceParam("onglet", "Onglet", {"Vues", "Déplacer", "Pistes", "Sorties", "Commandes", "Macros"}, 0));
         // Cases des listes : un toucher y depose son numero, le plugin l'applique puis revient a "aucun".
         // Les cases n'ont donc jamais d'etat a redessiner (la MPC oublie de le faire sur une liste cachee).
         std::vector<std::string> c;
@@ -66,12 +67,12 @@ public:
         add(mpc::choiceParam("choixf", "Choix fonction", c, kAucun));
         add(mpc::choiceParam("choixb", "Choix bouton", b, NB));
         // Deuxieme question (quelle page du mixeur ? que montrer de la piste ?), puis les macros.
-        add(mpc::choiceParam("question", "Question", {"Aucune", "Mixer", "Piste", "Step", "Piste préc.", "Piste suiv.", "Step Prev", "Step Next", "Submix", "Return", "Sortie", "Afficher piste", "Afficher sortie",
-            "Matrice", "Matrice haut", "Matrice bas", "Matrice gauche", "Matrice droite", "Track Select", "Mode Step"}, 0));
-        static_assert(NQU == 19 && NQ == 15 && NBUS == 15, "questions a adapter");
-        add(mpc::choiceParam("choixq", "Choix question", {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "Retour", "-"}, kSansReponse));
+        // La page de 16 pistes affichee, puis la case a entourer en rouge (0 : aucune ; sinon 1 + onglet x NC + case).
+        add(mpc::choiceParam("banque", "Pistes", {"1-16", "17-32", "33-48", "49-64"}, 0));
+        static_assert(NP == 64 && NBUS == 15, "pistes a adapter");
+        add(mpc::intParam("rond", "Rond", 0, NO * NC, 0));
         std::vector<std::string> pistes, macros;
-        for (int i = 1; i <= 32; ++i) pistes.push_back("Piste " + std::to_string(i));
+        for (int i = 1; i <= NP; ++i) pistes.push_back("Piste " + std::to_string(i));
         for (int i = 1; i <= NM; ++i) macros.push_back("Macro " + std::to_string(i));
         add(mpc::choiceParam("piste", "Piste", pistes, 0));
         add(mpc::choiceParam("macro", "Macro", macros, 0));
@@ -92,7 +93,7 @@ public:
             "Return 1", "Return 2", "Return 3", "Return 4", "Master (1/2)", "Out 3/4", "Out 5/6"}, 0));
         add(mpc::choiceParam("langue", "Langue", {"Français", "English"}, 1));
         std::vector<std::string> be(B_NOM[1], B_NOM[1] + NB), ae(A_NOM[1], A_NOM[1] + NA), te;
-        for (int i = 1; i <= 32; ++i) te.push_back("Track " + std::to_string(i));
+        for (int i = 1; i <= NP; ++i) te.push_back("Track " + std::to_string(i));
         add(mpc::choiceParam("button", "Button", be, 0));
         static const char* const kGestes[4][2] = {{"press", "Press"}, {"doublepress", "Double press"}, {"longpress", "Long press"}, {"shiftbutton", "Shift + button"}};
         for (int g = 0; g < 4; ++g) add(mpc::choiceParam(kGestes[g][0], kGestes[g][1], ae, 0));
@@ -120,8 +121,7 @@ public:
         // Un echo tardif de l'hote juste apres notre propre mise a jour n'est pas un geste : run() recorrige l'ecran.
         const long long t = nowMs();
         // Une case touchee est toujours un geste : notre propre mise a jour n'y remet que la valeur de repos.
-        const bool touche = (i == kChoixFonction && getInt(i) != kAucun) || (i == kChoixBouton && getInt(i) != NB)
-                         || (i == kChoixQuestion && getInt(i) != kSansReponse);
+        const bool touche = (i == kChoixFonction && getInt(i) != kAucun) || (i == kChoixBouton && getInt(i) != NB);
         if (touche || t - pushed_[i].load() > 150) touched_[i].store(t);
     }
     bool formatValue(int i, float, std::string& out) override
@@ -227,6 +227,64 @@ private:
         textes(4 + NM, t, force);
     }
 
+    // Numero de l'action d'une case (-1 : case vide). Pistes et Sorties : selon la piste ou la sortie choisie.
+    int numero(int o, int v)
+    {
+        if (o == T_PISTES)
+        {
+            const int n = getInt(kPiste), i = v - 16;
+            if (i < 0 || i >= NAP) return -1;
+            const int k = ACT_PISTE[i];
+            return n >= 32 ? 4096 + 16 * (n - 32) + k : k == 0 ? 65 + n : k < 8 ? 128 + n * 8 + k : 512 + n * 8 + k - 8;
+        }
+        if (o == T_SORTIES)
+        {
+            if (v >= NAB) return -1;
+            const int k = ACT_BUS[v];
+            return k < 8 ? 384 + getInt(kBus) * 8 + k : 512 + (32 + getInt(kBus)) * 8 + k - 8;
+        }
+        return CASE[o][v] ? CASE[o][v] : -1;
+    }
+    int actuel()
+    {
+        const int g = getInt(kListe) - 2;
+        return g < 4 ? ctl_(1, selected_, g, 0) : ctl_(10, macro_, g - 4, 0);
+    }
+    int rond()                               // la case du choix actuel, si elle est sur l'onglet affiche
+    {
+        const int id = actuel(), o = getInt(kOnglet);
+        for (int v = 0; id > 1 && v < NC; ++v) if (numero(o, v) == id) return 1 + o * NC + v;
+        return 0;
+    }
+    // La MPC oublie de redessiner ce qui change pendant qu'une page est cachee : on renvoie ces valeurs quand elle s'affiche.
+    void renvoyer(int i)
+    {
+        pushed_[i].store(nowMs());
+        pushing() = true;
+        notifyHostParameterChanged(i);
+        pushing() = false;
+    }
+    void montrer()
+    {
+        push(kRond, rond());
+        for (int i : {(int)kRond, (int)kBanque, (int)kPiste, (int)kPisteEn, (int)kBus}) renvoyer(i);
+        redessiner_ = true;
+    }
+    void ouvrir()                            // la liste vient de s'ouvrir : montrer l'onglet, la piste et la sortie du choix actuel
+    {
+        const int id = actuel();
+        push(kOnglet, A_ONGLET[actionIndex(id)]);
+        int n = -1;
+        if (id >= 4096) n = 32 + (id - 4096) / 16;
+        else if (id >= 65 && id <= 96) n = id - 65;
+        else if (id >= 128 && id < 384) n = (id - 128) / 8;
+        else if (id >= 512 && id < 768) n = (id - 512) / 8;
+        if (n >= 0) { push(kPiste, n); push(kPisteEn, n); push(kBanque, n / 16); }
+        if (id >= 384 && id < 512) push(kBus, (id - 384) / 8);
+        else if (id >= 768 && id < 888) push(kBus, (id - 512) / 8 - 32);
+        montrer();
+    }
+
     // Donne l'action au geste ou a l'etape dont la liste est ouverte.
     bool apply(int id)
     {
@@ -249,9 +307,9 @@ private:
             {
                 lookup = t + 1000;
                 Ctl c = reinterpret_cast<Ctl>(dlsym(RTLD_DEFAULT, "bp_ctl"));
-                if (c && c(0, 0, 0, 0) == 6) { ctl_ = c; seen = c(5, 0, 0, 0) >> 8; }
+                if (c && c(0, 0, 0, 0) == 7) { ctl_ = c; seen = c(5, 0, 0, 0) >> 8; }
             }
-            if (t < ignoreUntil_.load()) { closeAt = 0; push(kListe, 0); push(kQuestion, 0); push(kChoixFonction, kAucun); push(kChoixBouton, NB); push(kChoixQuestion, kSansReponse); forcer = true; continue; }
+            if (t < ignoreUntil_.load()) { closeAt = 0; push(kListe, 0); push(kRond, 0); push(kChoixFonction, kAucun); push(kChoixBouton, NB); forcer = true; continue; }
             if (!ctl_) { push(kStatut, poser::etat()); push(kApprendre, 0); push(kListe, 0); continue; }
 
             if (changed(kLangue, t)) { ctl_(14, getInt(kLangue), 0, 0); forcer = true; }
@@ -261,40 +319,25 @@ private:
             // Une liste s'ouvre sur l'onglet du choix actuel, et se ferme apres un choix.
             if (changed(kListe, t))
             {
-                push(kQuestion, 0);
                 const int g = getInt(kListe) - 2;
-                if (g >= 0) push(kOnglet, A_ONGLET[actionIndex(g < 4 ? ctl_(1, selected_, g, 0) : ctl_(10, macro_, g - 4, 0))]);
+                if (g >= 0) ouvrir();
             }
+            if (changed(kOnglet, t)) montrer();
+            if (changed(kBus, t) || changed(kBanque, t) || changed(kPiste, t)) redessiner_ = true;
             if (changed(kChoixFonction, t))
             {
-                const int v = getInt(kChoixFonction);
-                if (v != kAucun) mpc::log("Boutons : case %d, onglet %d, liste %d", v, getInt(kOnglet), getInt(kListe));
-                const int id = v >= NC ? v - NC : CASE[getInt(kOnglet)][v];       // 0 Origine, 1 Rien ; case vide = 0
-                if (v < kAucun && (v >= NC || id) && getInt(kListe) >= 2 && !closeAt)
+                const int v = getInt(kChoixFonction), o = getInt(kOnglet);
+                if (v != kAucun) mpc::log("Boutons : case %d, onglet %d, liste %d", v, o, getInt(kListe));
+                if (v < kAucun && getInt(kListe) >= 2 && !closeAt)
                 {
-                    if (id >= 1000) push(kQuestion, id - 1000 + 1);
-                    else if (id >= 65 && id <= 96) { push(kPiste, id - 65); push(kPisteEn, id - 65); push(kQuestion, Q_PISTE + 1); }
-                    else if (apply(id)) closeAt = t + 150;
+                    if (v < 16 && o == T_PISTES) { push(kPiste, getInt(kBanque) * 16 + v); push(kPisteEn, getInt(kPiste)); }
+                    else
+                    {
+                        const int id = v >= NC ? v - NC : numero(o, v);         // 0 Origine, 1 Rien ; case vide = -1
+                        if (id >= 0 && apply(id)) closeAt = t + 150;
+                    }
                 }
                 push(kChoixFonction, kAucun);
-            }
-            if (changed(kChoixQuestion, t))
-            {
-                const int v = getInt(kChoixQuestion), q = getInt(kQuestion);
-                if (v != kSansReponse) mpc::log("Boutons : question %d, reponse %d", q, v);
-                if (q > 0 && v == kRetour)                                   // une question en arriere
-                    push(kQuestion, q - 1 == Q_BUS ? origine_ : PARENT[q - 1] + 1);
-                else if (v < NQ && q > 0 && getInt(kListe) >= 2 && !closeAt)
-                {
-                    const int k = QUESTION[q - 1][v];
-                    int id = k;
-                    if (k >= 2000) { push(kBus, k - 2000); origine_ = q; push(kQuestion, Q_BUS + 1); id = -1; }
-                    else if (k >= 1000) { push(kQuestion, k - 1000 + 1); id = -1; }
-                    else if (k >= 0 && q - 1 == Q_PISTE) id = k >= 10 ? 512 + getInt(kPiste) * 8 + k - 10 : k == 0 ? 65 + getInt(kPiste) : 128 + getInt(kPiste) * 8 + k;
-                    else if (k >= 0 && q - 1 == Q_BUS) id = k >= 10 ? 512 + (32 + getInt(kBus)) * 8 + k - 10 : 384 + getInt(kBus) * 8 + k;
-                    if (id >= 0 && apply(id)) closeAt = t + 150;
-                }
-                push(kChoixQuestion, kSansReponse);
             }
             if (changed(kChoixBouton, t))
             {
@@ -303,7 +346,8 @@ private:
                 if (v < NB && getInt(kListe) == 1 && !closeAt) { selected_ = v; closeAt = t + 150; }
                 push(kChoixBouton, NB);
             }
-            if (closeAt && t >= closeAt) { closeAt = 0; push(kListe, 0); push(kQuestion, 0); }
+            if (closeAt && t >= closeAt) { closeAt = 0; push(kRond, 0); push(kListe, 0); }
+            if (!closeAt && getInt(kListe) >= 2 && getInt(kListe) < 6 + NE && !busy(kListe) && !busy(kOnglet)) push(kRond, rond());
 
             if (changed(kApprendre, t)) { learning_ = getBool(kApprendre); ctl_(3, learning_, 0, 0); }
             if (changed(kBouton, t)) { selected_ = getInt(kBouton); for (int g = 0; g < 4; ++g) touched_[kAppui + g].store(0); }
@@ -359,7 +403,7 @@ private:
     std::atomic<bool> stop_{false}, ready_{false};
     Ctl ctl_ = nullptr;
     bool learning_ = false;
-    int langue_ = 1, selected_ = 0, macro_ = 0, origine_ = 0;   // origine_ : question d'ou vient le choix d'une sortie
+    int langue_ = 1, selected_ = 0, macro_ = 0;
     std::mutex textes_;
     std::string texte_[kBus - kTexte], noms_[kBus - kTexte][2];
     bool redessiner_ = false;

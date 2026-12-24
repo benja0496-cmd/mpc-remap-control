@@ -4,23 +4,29 @@
 
 Every producer has a gesture they repeat a hundred times a day. MPC Remap Control lets you put it under the button *you* choose: press **LEARN**, hit a real button on your MPC Live III or Akai Force, pick what it should do. One press, one place, every time, until your hands know the way without looking. No computer, no text file to edit, everything happens on the MPC's own screen.
 
-**⬇ Download:** [MPC Live III, version 1.6](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) · [Akai Force, version 1.8.1](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Force-1.8.1.zip) · [MPC Live, Live II, One, One+, X, X SE: test version 1.8.2](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Gen1-1.8.2.zip) · [MPC XL: test version 1.8.2](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-XL-1.8.2.zip). All ready to copy, for MPC OS 3.11 ([install steps](#install)).
+**This branch is version 2.0, for the MPC Live III.** Get it from the [Open MPC catalog](https://open-mpc.github.io) (MPC Remap Control + MPC Remap Control Core, install both) or from the [v2.0.0 release](https://github.com/benja0496-cmd/mpc-remap-control/releases/tag/v2.0.0). The Akai Force, first-generation MPC and MPC XL packages are on the [main branch](https://github.com/benja0496-cmd/mpc-remap-control/tree/main) and stay on their current versions.
 
 By **ABRACADABJA**. Interface in English and French. [Version française plus bas](#en-français).
 
 | Mapping | Choosing a track |
 | --- | --- |
 | ![Mapping page](images/mapping.png) | ![Track list](images/tracks.png) |
-| ![What to show](images/display.png) | ![Macros page](images/macros.png) |
-| ![Step button modes](images/step_buttons.png) | ![Track Select banks](images/track_select.png) |
 
-*Rendered previews of the plugin's pages, drawn on a computer (that is why the first one says "Module missing").*
+*The plugin's pages, drawn on a computer at twice the size of the MPC's screen.*
+
+## New in 2.0
+
+- **Tracks 1 to 64** (before: 1 to 32): pick a group of 16, a track, then what to do with it, all on the same page.
+- **Far fewer pages:** six tabs (Views, Move, Tracks, Outputs, Commands, Macros) replace the chain of questions. Most functions take a single touch, and the current choice is outlined in red.
+- **Your settings are kept.** Update both parts together, MPC Remap Control and MPC Remap Control Core, then restart the MPC.
+
+Known limit: when "open an insert effect" is on **Shift + button**, let go of Shift right after the press. While Shift is held, the MPC selects several tracks and the effect does not open.
 
 ## What it does
 
 - **36 buttons, 4 gestures each:** press, double press, long press, Shift + button. A gesture can also keep the MPC's original function.
 - **Views:** Main, Track Edit, Arrange, Clip Matrix, Step Sequencer, MIDI Learn, Browser, Sampler and more.
-- **Mixer:** any page (Volume, Pan/Volume, Send, Effects, I/O) for tracks 1 to 32, Submix 1 to 8, Return 1 to 4 and outputs 1/2, 3/4, 5/6.
+- **Mixer:** any page (Volume, Pan/Volume, Send, Effects, I/O) for tracks 1 to 64, Submix 1 to 8, Return 1 to 4 and outputs 1/2, 3/4, 5/6.
 - **Insert effects:** open effect 1 to 4 of any of those.
 - **Moves:** previous / next track, Step Prev / Next, and up / down / left / right in the clip matrix, by x1, x4, x8 (and x16 for tracks and steps).
 - **Step buttons (new in 1.3):** switch the 16 step buttons straight to Drum Seq, Track Select, Track Arm, Track Mute, Clip Launch and 10 more modes, with one press. The Last Step window closes by itself after 3 seconds, then the buttons go to Drum Seq (1.5).
@@ -54,7 +60,7 @@ The XL's own 42 buttons, Mix Tracks, Mix Outputs, Mix Returns, Mix Submixes, Tra
 
 Each package checks the machine and does nothing on another one.
 
-- **MPC Live III:** version 1.6, the ready-to-copy package included, is confirmed working by its author; version 1.3 is also reported working on a second MPC Live III. More reports are welcome: open an [issue](../../issues).
+- **MPC Live III:** version 2.0 comes from the build its author uses on an MPC Live III with MPC OS 3.11; the catalog packages themselves have passed the simulations. Version 1.3 is also reported working on a second MPC Live III. More reports are welcome: open an [issue](../../issues).
 - **Akai Force:** version 1.8.1, ready-to-copy package, is confirmed working by its author on a Force with MPC OS 3.11, next to the Open MPC Plugin Manager. Changing windows is a little slower than on the Live III. Its installer has only passed the simulations.
 - **MPC Live, Live II, One, One+, X, X SE:** **never run on a real device so far.** It passed the simulations and starts the same way as the Force version. Testers wanted: please open an [issue](../../issues) with your model, your MPC OS version and what the plugin or the installer says.
 - **MPC XL:** **never run on a real device so far**, simulations only. Testers wanted too.
@@ -67,31 +73,9 @@ Each package checks the machine and does nothing on another one.
 1. On the MPC, in *Preferences > Enhancements*, turn on **Enable Enhancements**, **External Plugin Support**, **Unverified Controller Scripts** and **Developer Mode** (SSH).
 2. **MPC Live III only:** install [Addin Restore](https://github.com/open-mpc/mpc-vst-plugins/tree/main/tools/mpc_patch/addin_restore) once. It loads the module each time the MPC starts. The other packages already contain a copy of it.
 
-### MPC Live III: ready to copy
+### MPC Live III
 
-> **A restart is needed after you open the plugin for the first time.** Until then, the buttons do not change. Open the plugin once, save your project, switch the MPC off, then on.
-
-1. Download [`MPC-Remap-Control-Live-III-1.6.zip`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) and unzip it.
-2. Copy the folder that is inside `portable` into `VST2 Plugins` on your MPC, with an SFTP program or with these two lines (your MPC's address instead of `MPC_ADDRESS`):
-
-```sh
-scp -r MPC-Remap-Control-Live-III-1.6/portable root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS "rm -rf '/nvme/VST2 Plugins/ABRACADABJA - VST - MPC Remap Control'; cp -r /tmp/portable/* '/nvme/VST2 Plugins/'"
-```
-
-3. Add the plugin **MPC Remap Control** (developer **ABRACADABJA**, under External Plugins) to a plugin track and wait a few seconds. It puts its module in `/data/mpc-addins/boutons-pistes` and says "Restart the MPC".
-4. Save your project, switch the MPC off, then on. It restarts its program once by itself. The plugin then says "Active".
-
-To update, do the same steps. Your settings are kept.
-
-### MPC Live III: with the installer
-
-No reboot, and it puts everything back by itself if something fails. Download [`mpc_remap_control_v1.6.tar.gz`](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/mpc_remap_control_v1.6.tar.gz), then:
-
-```sh
-scp mpc_remap_control_v1.6.tar.gz root@MPC_ADDRESS:/tmp/
-ssh root@MPC_ADDRESS 'cd /tmp && tar xzf mpc_remap_control_v1.6.tar.gz && sh mpc_remap_control_v1.6/installer.sh'
-```
+Install **MPC Remap Control Core** and **MPC Remap Control** from the Open MPC catalog, or the two zips of the [v2.0.0 release](https://github.com/benja0496-cmd/mpc-remap-control/releases/tag/v2.0.0) (each has its own INSTALL.md). Save your project, then switch the MPC off and on.
 
 ### Akai Force, first-generation MPCs and MPC XL: ready to copy
 
@@ -144,13 +128,11 @@ ssh root@MPC_ADDRESS 'sh /data/mpc-addins/boutons-pistes/retirer.sh'
 ```sh
 git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk sdk
 MPC_SDK=$PWD/sdk sh build.sh              # MPC Live III; needs python3 + Pillow and aarch64-linux-gnu-gcc
-MPC_SDK=$PWD/sdk sh build_model.sh force  # Akai Force, from the same sources (the published 1.8.1 is the previous build)
-MPC_SDK=$PWD/sdk sh build_model.sh gen1   # MPC Live, Live II, One, X
-MPC_SDK=$PWD/sdk sh build_model.sh xl     # MPC XL
+# build_model.sh (Force, first generation, XL) still needs the sources of the main branch
 lua5.4 test/t3.lua; lua5.4 test/t12.lua; lua5.4 test/langue.lua   # script, against a simulated MPC
 bash test/run.sh; bash test/simu_model.sh gen1 # installers, in a simulated system (needs busybox)
 bash test/copie.sh gen1                   # ready-to-copy package, in a simulated system (needs root and qemu)
-OPEN_MPC=<checkout of open-mpc/mpc-vst-plugins> sh catalog/build.sh 1.0.0   # packages in the Open MPC catalog format (not published yet)
+OPEN_MPC=<checkout of open-mpc/mpc-vst-plugins> sh catalog/build.sh 2.0.0   # packages in the Open MPC catalog format
 ```
 
 `test/t3.c`, `test/fake.c` and `test/host.cpp` test the module and the plugin under qemu-aarch64.
@@ -169,6 +151,7 @@ OPEN_MPC=<checkout of open-mpc/mpc-vst-plugins> sh catalog/build.sh 1.0.0   # pa
 
 On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les place sous le bouton que *vous* choisissez : touchez **APPRENDRE**, appuyez sur un vrai bouton de la MPC Live III, choisissez ce qu'il doit faire. Le même geste, au même endroit, à chaque fois, jusqu'à ce que vos mains connaissent le chemin sans regarder.
 
+- **Nouveau en 2.0 :** pistes 1 à 64, et tout se choisit sur une seule page (six onglets, bien moins d'écrans). Vos réglages sont gardés. Mettez à jour les deux morceaux ensemble, puis redémarrez la MPC. Si l'ouverture d'un effet est sur **Shift + bouton**, relâchez Shift juste après l'appui.
 - **36 boutons, 4 gestes chacun :** appui, double appui, appui long, Shift + bouton.
 - **Aller droit au but :** une piste, son plugin, un effet, une page du mixeur, un Submix, un Return, une sortie.
 - **Se déplacer :** pistes, pas et matrice de clips, par 1, 4, 8 (et 16 pour les pistes et les pas).
@@ -180,4 +163,4 @@ On répète tous les mêmes gestes cent fois par jour. MPC Remap Control les pla
 - **8 macros** de 4 étapes : un seul bouton, plusieurs actions.
 - **Français ou anglais**, au choix dans la page OPTIONS. Après une première installation, l'écran est en anglais.
 
-Pour MPC OS 3.11, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Télécharger : [MPC Live III, version 1.6](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Live-III-1.6.zip) ou [Akai Force, version 1.8.1](https://github.com/benja0496-cmd/mpc-remap-control/raw/main/download/MPC-Remap-Control-Force-1.8.1.zip), prêtes à copier. **Après la première ouverture du plugin, il faut éteindre puis rallumer la machine** : les boutons ne changent pas avant. L'installation est décrite plus haut, dans *Install*.
+Pour MPC OS 3.11, essayé sur peu de machines pour l'instant : à utiliser à vos risques, après avoir enregistré votre projet. Installer : [catalogue Open MPC](https://open-mpc.github.io) ou [version 2.0.0](https://github.com/benja0496-cmd/mpc-remap-control/releases/tag/v2.0.0). **Après la première ouverture du plugin, il faut éteindre puis rallumer la machine** : les boutons ne changent pas avant. L'installation est décrite plus haut, dans *Install*.

@@ -109,7 +109,8 @@ static pthread_mutex_t mtx;
 static pthread_once_t init_once = PTHREAD_ONCE_INIT;
 static int inerte;                       // version catalogue : un autre exemplaire du module est deja charge
 static uint16_t act[NB][4], macro[NM][NE];
-static int8_t by_note[128];
+#define NNOTE 128
+static int8_t by_note[NNOTE];
 static int enabled = 1, dirty, langue = 1;   // langue de l'ecran : 0 francais, 1 anglais
 static long long dirty_ms, learn_until;
 static int learn_btn, learn_seq;
@@ -149,7 +150,7 @@ static void load_conf(void)
             continue;
         }
         if (sscanf(line, "bouton %d %d %d %d %d", &n, a, a + 1, a + 2, a + 3) != 5) continue;
-        if (n < 0 || n > 127 || by_note[n] < 0) continue;
+        if (n < 0 || n > NNOTE - 1 || by_note[n] < 0) continue;
         if (version < 4 && (n == 0x6C || n == 0x6D) && !(a[0] | a[1] | a[2] | a[3])) continue;   // jamais regles : defaut v4
         for (int g = 0; g < 4; g++) if (a[g] == 56 || a[g] == 57) a[g] -= 2;   // anciens "x16 en Mute"
         for (int g = 0; g < 4; g++) if (a[g] == 59) a[g] = 58;                 // ancien "Master (Track Edit)"
@@ -350,7 +351,7 @@ static void kick(void) { if (wake[1] >= 0 && write(wake[1], "", 1) < 0) { /* ple
 EXPORT int bp_ctl(int op, int a, int b, int c)
 {
     pthread_once(&init_once, init);
-    if (op == 0) return 6;
+    if (op == 0) return 7;               // 7 : pistes 33 a 64
     int r = 0, changed = 0;
     pthread_mutex_lock(&mtx);
     switch (op) {
@@ -434,6 +435,7 @@ static int timers(long long t)
 #undef NEXT
     return next < 0 ? -1 : next < 1 ? 1 : (int)next;
 }
+
 
 static void *worker(void *u)                // signe de vie du script (CC 119, canal 16), echeances, enregistrement
 {

@@ -512,7 +512,7 @@ function ETAPES.nom(e)
     return
   end
   e.essais = e.essais + 1                -- hors de l'ecran : on fait defiler, puis on recommence
-  if e.essais > 5 then finEffet("a toucher a l'ecran"); return end
+  if e.essais > 14 then finEffet("a toucher a l'ecran"); return end
   local n = e.col > 7 and math.min(e.col - 4, 6) or math.max(e.col - 3, -6)
   toucher(n > 0 and 1200 or 80, Y_VIDE, -160 * n)
   choisir(e)
@@ -786,6 +786,9 @@ local function executer(a)
   elseif a >= 65 and a <= 96 then aller(a - 65)
   elseif a >= 128 and a < 384 and (a - 128) % 8 >= 1 and (a - 128) % 8 <= 5 then
     afficher(math.floor((a - 128) / 8), (a - 128) % 8)
+  elseif a >= 4096 and a < 4608 then                    -- pistes 33 a 64 : 4096 + 16 x (piste - 33) + quoi
+    local p, k = 32 + math.floor((a - 4096) / 16), a % 16
+    if k == 0 then aller(p) elseif k <= 5 then afficher(p, k) elseif k >= 8 and k <= 12 then afficher(p, 1, k - 7) end
   elseif a >= 930 and a <= 945 then changerMode(a - 929)
   elseif a >= 920 and a <= 923 then ouvrirChoix(a - 919)
   elseif a >= 900 and a < 916 and a % 4 <= 2 then bougerMatrice(math.floor((a - 900) / 4), CASES[a % 4])
@@ -875,6 +878,6 @@ function boutonsPistes.OnLoad()
   print("[boutonsPistes] pret, pistes : " .. tostring(nombre()) .. ", courante : " .. tostring(index()))
   if not annonce then
     annonce = true
-    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 1.6 : OK") end)
+    pcall(function() mpc.ui.ShowTUIFeedback("MPC Remap Control 2.0 : OK") end)
   end
 end

@@ -90,7 +90,7 @@ def bouton(w,h,on,off): # le bouton invisible reste au-dessus du cadre de select
 def grille(fond,items,cols,x0,y0,w,h,poignee,n,size=26,gap=10): # cases peintes dans le fond ; boutons invisibles, sans etat
     cw=(w-(cols-1)*gap)//cols; rows=-(-len(items)//cols); ch=min(84,(h-(rows-1)*gap)//rows); out=[]
     assert ch>=48
-    for k,(i,t) in enumerate(items): out.append(case(fond,i,t,(x0+(k%cols)*(cw+gap),y0+(k//cols)*(ch+gap),cw,ch),poignee,n,size))
+    for k,(i,t,*autre) in enumerate(items): out.append(case(fond,i,t,(x0+(k%cols)*(cw+gap),y0+(k//cols)*(ch+gap),cw,ch),*(autre or (poignee,n)),size))
     return out
 def case(fond,i,t,b,poignee,n,size=26):
     button("_case.png",b[2],b[3],KEY,LINE,t,size=size); c=Image.open(OUT+"/_case.png"); fond.paste(c,b[:2],c)
@@ -99,82 +99,111 @@ fermer=lambda:btn2("fermer","fermer","fermer",0,NL,(1106,16,150,60),[("Data",PL)
 IX=[(i,a,t) for i,(a,t) in enumerate(spec.ACTIONS)]
 defs=[("choix bouton",champs(BTN[2],66,44,1,(2,ENB)))]+[("choix %d"%g,champs(VALW,ROWH-24,40,2+g,(3+g,ENG+g))) for g in range(4)]
 defs+=[("apprendre",bouton(APP[2],APP[3],"apprendre_on","apprendre_off")),("actif",bouton(200,76,"actif_on","actif_off")),("remettre",bouton(200,76,"remettre_on","remettre_off"))]
-PQ,PR,PP,PM="Parameter 14","Parameter 15","Parameter 16","Parameter 17"; NR=spec.NQ+2; NQU=len(spec.QUESTIONS)+1
+PQ,PR,PP,PM="Parameter 14","Parameter 15","Parameter 16","Parameter 17"; 
 PF,PB="Parameter 12","Parameter 13"; NF=spec.NC+3
 def vis(k): return ["IndexedEnabling/%d/%d/%s"%(k,NL,PL)]
 for LG in (0,1):
     f=Image.open(OUT+"/"+N("liste1")); g1=grille(f,[(i,b) for i,(b,_) in enumerate(spec.BOUTONS)],6,24,96,1232,512,PB,NBT+1); save(f,N("liste1"))
 LG=0
 defs.append(("liste boutons",G.component_definition([],img2("liste1")+fermer()+g1,"ff17181b")))
-for o,(cols,size) in enumerate([(5,26),(4,30),(8,28),(2,30)]):
+HAUT=160     # les pages des onglets commencent sous la rangee d'onglets
+def anneau(w,h):   # le choix actuel : entoure de rouge, texte toujours lisible
+    n="rond_%dx%d.png"%(w,h)
+    if not os.path.exists(OUT+"/"+n):
+        im=Image.new("RGBA",(w*S,h*S),(0,0,0,0)); ImageDraw.Draw(im).rounded_rectangle((S,S,w*S-S-1,h*S-S-1),14*S,fill=(232,31,64,40),outline=(255,60,90,255),width=5*S); save(im.resize((w,h),Image.LANCZOS),n)
+    return n
+def fixe(i,b,inv): return G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image",i)),"%d %d %d %d"%b,"No","Show","Always",(),inv)
+NROND=1+NO*spec.NC
+def places(n,x,y,w,h,cols,gap): cw=(w-(cols-1)*gap)//cols; return [(x+(i%cols)*(cw+gap),y-HAUT+(i//cols)*(h+gap),cw,h) for i in range(n)]
+def pose(f,o,cs,size=26):   # cs : (case, texte, place)
+    for i,t,b in cs: case(f,i,t,b,PF,NF,size)
+# les anneaux avant les boutons : une image posee par-dessus prendrait le toucher
+def touches(o,cs): return [fixe(anneau(b[2],b[3]),b,["IndexedEnabling/%d/%d/%s"%(1+o*spec.NC+i,NROND,PR)]) for i,_,b in cs]+[btn("case","vide.png","vide.png",i,NF,b,[("Data",PF)]) for i,_,b in cs]
+def page(o,cs,dessin,extra=(),size=26):
+    global LG
     for LG in (0,1):
-        f=Image.new("RGB",(1280,458),BG)
-        its=[(k,t) for k,(a,t) in enumerate(spec.CASES[o])]
-        if o==3:   # une grande case par macro : son nom, et sa chaine en dessous
-            g1=[]; lignes=[]
-            for k,(_,t) in enumerate(its):
-                b=(24+(k//4)*621,6+(k%4)*110,611,102); c=card(b[2],b[3],KEY,LINE); text(c,(20,24),t,"SemiBold",29,TXT); f.paste(c,b[:2],c)
-                lignes+=[ligne(4+k,l,b[0]+20,b[1]+40+l*28,b[2]-34) for l in (0,1)]; g1.append(btn(t,"vide.png","vide.png",k,NF,b,[("Data",PF)]))
-            g1=lignes+g1
-        elif o==2: # 32 pistes, puis une rangee de 3 grandes cases
-            g1=grille(f,its[:32],8,24,8,1232,346,PF,NF,size)
-            for k,(i,t) in enumerate(its[32:]): g1.append(case(f,i,t,(24+k*414,362,404,78),PF,NF,30))
-        else: g1=grille(f,its,cols,24,8,1232,434,PF,NF,size)
-        save(f,N("grille%d"%o))
+        f=Image.new("RGB",(1280,628-HAUT),BG); dessin(f); pose(f,o,cs,size); save(f,N("grille%d"%o))
     LG=0
-    defs.append(("onglet %d"%o,G.component_definition([],[G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image","grille%d_%d.png"%(o,l))),"0 0 1280 458","No","Show","Always",(),vl(l)) for l in (0,1)]+g1,"ff17181b")))
-# onglets et cases communes : une bande de 3 images qui suit l'onglet
+    fond=[G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image","grille%d_%d.png"%(o,l))),"0 0 1280 %d"%(628-HAUT),"No","Show","Always",(),vl(l)) for l in (0,1)]
+    defs.append(("onglet %d"%o,G.component_definition([],fond+list(extra)+touches(o,cs),"ff17181b")))
+noms=lambda o:[t for _,t in spec.CASES[o]]
+suite=lambda o,pl,d=0:[(d+i,noms(o)[d+i],b) for i,b in enumerate(pl)]
+sous=lambda t,y:(lambda f:text(f,(32,y-HAUT),t,"Regular",24,MUT))
+# 0 Vues
+page(0,suite(0,places(6,24,200,1232,72,6,8))+suite(0,places(24,24,318,1232,68,6,8),6),lambda f:(sous("Mixer",181)(f),sous("Autres vues",298)(f)))
+# 1 Deplacer
+dep=[]; rangs=[]
+for c,(l,x,lw,cw,nb) in enumerate(((("Piste précédente","Piste suivante","Step Prev","Step Next"),32,214,96,4),(("Matrice haut","Matrice bas","Matrice gauche","Matrice droite"),704,200,112,3))):
+    for r,t in enumerate(l):
+        y=172-HAUT+r*84; rangs.append((t,x,y+37)); dep+=[(len(dep)+k,"x%d"%(1,4,8,16)[k],(x+lw+k*(cw+8),y,cw,74)) for k in range(nb)]
+page(1,dep+suite(1,places(6,24,524,1232,82,6,8),28),lambda f:[text(f,(x,y),t,"SemiBold",26,TXT) for t,x,y in rangs])
+# 2 Pistes : 4 pages de 16 numeros, puis quoi faire de la piste choisie
+PBQ=places(4,24,166,1232,52,4,8); PNU=places(16,24,228,1232,64,8,8)
+quoi=lambda l,d,y=424:[(d+i,t,b) for i,((_,t),b) in enumerate(zip(l,places(len(l),24,y,1232,88,7,8)))]
+def deuxrangs(l,d,n): return quoi(l[:n],d)+quoi(l[n:],d+n,520)      # les effets toujours sur la seconde rangee
+AP=deuxrangs(spec.ACT_PISTE,16,7); AB=deuxrangs(spec.ACT_BUS,0,6)
+ex=[]
+for q_ in range(4):
+    for LG in (0,1):
+        f=Image.new("RGB",(1280,210),BG)
+        for k,t in enumerate(("1 à 16","17 à 32","33 à 48","49 à 64")): button("_b.png",PBQ[k][2],52,"#4f5462" if k==q_ else "#1f2126","#8b909c" if k==q_ else LINE,t,size=25); c=Image.open(OUT+"/_b.png"); f.paste(c,PBQ[k][:2],c)
+        for k in range(16): button("_b.png",PNU[k][2],64,KEY,LINE,str(16*q_+k+1),size=30); c=Image.open(OUT+"/_b.png"); f.paste(c,PNU[k][:2],c)
+        save(f,N("banque%d"%q_))
+    LG=0
+    kb=[G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image","banque%d_%d.png"%(q_,l))),"0 0 1280 210","No","Show","Always",(),vl(l)) for l in (0,1)]
+    kb+=[fixe(anneau(PNU[k][2],64),PNU[k],["IndexedEnabling/%d/%d/%s"%(16*q_+k,spec.NP,PP)]) for k in range(16)]
+    defs.append(("banque %d"%q_,G.component_definition([],kb,"ff17181b"))); ex.append(G.entry("banque","banque %d"%q_,D,"0 0 1280 210","No","Show","Always",(),["IndexedEnabling/%d/4/%s"%(q_,PQ)]))
+os.remove(OUT+"/_b.png")
+ex+=[btn("pistes","vide.png","vide.png",k,4,PBQ[k],[("Data",PQ)]) for k in range(4)]+[btn("piste","vide.png","vide.png",k,NF,PNU[k],[("Data",PF)]) for k in range(16)]
+qui=lambda ps:[G.entry("qui","Label",G.label_data("Value","ffffffff",38,"left verticallyCentred",None,"SemiBold"),"250 %d 600 40"%(376-HAUT),"No","Show","Always",[("Data",p)],vl(l)) for l,p in enumerate(ps)]
+titre=lambda f:text(f,(32,396-HAUT),"Que faire avec","SemiBold",28,TXT)
+page(2,AP,titre,ex+qui((PP,"Parameter %d"%ENP)),25)
+# 3 Sorties
+BU="Parameter %d"%PBUS; PBU=places(8,24,174,1232,88,8,8)+places(7,24,270,1232,88,7,8); NB_=["Submix %d"%i for i in range(1,9)]+["Return %d"%i for i in range(1,5)]+["Master (1/2)","Out 3/4","Out 5/6"]
+def sorties(f):
+    titre(f)
+    for t,b in zip(NB_,PBU): button("_b.png",b[2],b[3],KEY,LINE,t,size=26); c=Image.open(OUT+"/_b.png"); f.paste(c,b[:2],c)
+ex=[fixe(anneau(b[2],b[3]),b,["IndexedEnabling/%d/15/%s"%(k,BU)]) for k,b in enumerate(PBU)]+[btn("sortie","vide.png","vide.png",k,15,b,[("Data",BU)]) for k,b in enumerate(PBU)]
+page(3,AB,sorties,ex+qui((BU,BU)),25); os.remove(OUT+"/_b.png")
+# 4 Commandes
+page(4,suite(4,places(6,24,172,1232,88,6,8))+suite(4,places(15,24,318,1232,90,5,10),6),sous("Mode des 16 boutons Step",290))
+# 5 Macros : une grande case par macro, sa chaine en dessous
+MA=[(k,"",(24+(k//4)*621,10+(k%4)*112,611,102)) for k in range(spec.NM)]
 for LG in (0,1):
-    bande=Image.new("RGB",(1232,66*NO),BG)
-    for k in range(NO):
-        for o,t in enumerate(spec.ONGLETS):
-            button("_case.png",195,66,"#4a4e59" if o==k else CARD,TXT if o==k else None,t,tc=TXT if o==k else MUT); c=Image.open(OUT+"/_case.png"); bande.paste(c,(o*203,66*k),c)
-        for i,x in ((0,822),(1,1032)): case(bande,i,spec.ACTIONS[i][1],(x,66*k,200,66),PF,NF,28)
-    save(bande,N("onglets"))
+    f=Image.new("RGB",(1280,628-HAUT),BG)
+    for k,_,b in MA: c=card(b[2],b[3],KEY,LINE); text(c,(20,24),noms(5)[k],"SemiBold",29,TXT); f.paste(c,b[:2],c)
+    save(f,N("grille5"))
 LG=0
-os.remove(OUT+"/_case.png"); communs=film2("onglets","onglets",NO,(24,96,1232,66),PO)
-communs+=[btn(spec.ONGLETS[o],"vide.png","vide.png",o,NO,(24+o*203,96,195,66),[("Data",PO)]) for o in range(NO)]
-communs+=[btn(spec.ACTIONS[i][1],"vide.png","vide.png",spec.NC+i,NF,(x,96,200,66),[("Data",PF)]) for i,x in ((0,846),(1,1056))]
+defs.append(("onglet 5",G.component_definition([],[G.entry("fond","Image",G.obj(("version",2),("imageType","Regular"),("colour","0"),("image","grille5_%d.png"%l)),"0 0 1280 %d"%(628-HAUT),"No","Show","Always",(),vl(l)) for l in (0,1)]
+ +[ligne(4+k,l,b[0]+20,b[1]+40+l*28,b[2]-34) for k,_,b in MA for l in (0,1)]+touches(5,MA),"ff17181b")))
+# la rangee d'onglets : une bande de NO images qui suit l'onglet ; Origine et Rien sont peints dans les titres
+PON=[(24+o*207,92,199,60) for o in range(NO)]; PCO=((0,(696,16,190,60)),(1,(894,16,150,60)))
+for LG in (0,1):
+    bande=Image.new("RGB",(1232,60*NO),BG)
+    for k in range(NO):
+        for o,t in enumerate(spec.ONGLETS): button("_case.png",199,60,"#e6e8ec" if o==k else CARD,None,t,tc="#17181b" if o==k else MUT); c=Image.open(OUT+"/_case.png"); bande.paste(c,(o*207,60*k),c)
+    save(bande,N("onglets"))
+    for g in range(4+spec.NE):
+        f=Image.open(OUT+"/"+N("liste%d"%(g+2))); pose(f,0,[(i,spec.ACTIONS[i][1],b) for i,b in PCO],28); f.save(OUT+"/"+N("liste%d"%(g+2)))
+LG=0
+os.remove(OUT+"/_case.png"); communs=film2("onglets","onglets",NO,(24,92,1232,60),PO)
+communs+=[btn(spec.ONGLETS[o],"vide.png","vide.png",o,NO,PON[o],[("Data",PO)]) for o in range(NO)]
+communs+=[btn(spec.ACTIONS[i][1],"vide.png","vide.png",spec.NC+i,NF,b,[("Data",PF)]) for i,b in PCO]
 # titres : une image et une valeur par geste ou etape, dans un bloc par langue (une visibilite dans l'autre)
 kids=[]
 for l in (0,1):
     t_=[]
     for g in range(4+spec.NE):
         t_.append(img("liste%d_%d.png"%(g+2,l),vis(2+g)))
-        t_.append(G.entry("actuel","Label",G.label_data("Value","ffffffff",36,"left verticallyCentred",None,"SemiBold"),"126 52 700 36","No","Show","Always",[("Data","Parameter %d"%((3,ENG)[l]+g if g<4 else (18,ENE)[l]+g-4))],vis(2+g)))
+        t_.append(G.entry("actuel","Label",G.label_data("Value","ffffffff",36,"left verticallyCentred",None,"SemiBold"),"126 52 560 36","No","Show","Always",[("Data","Parameter %d"%((3,ENG)[l]+g if g<4 else (18,ENE)[l]+g-4))],vis(2+g)))
     defs.append(("titres %d"%l,G.component_definition([],t_,"00000000")))
     kids.append(G.entry("titres","titres %d"%l,D,"0 0 1280 628","No","Show","Always",(),vl(l)))
 kids+=fermer()+communs
-kids+=[G.entry("onglet","onglet %d"%o,D,"0 170 1280 458","Children","Show","Always",[("Data",PF)],["IndexedEnabling/%d/%d/%s"%(o,NO,PO)]) for o in range(NO)]
-for LG in (0,1): button(N("vide_etape"),410,66,KEY,LINE,"Laisser cette étape vide",size=28); button(N("retour"),150,60,FIELD,LINE,"Retour",size=26)
+kids+=[G.entry("onglet","onglet %d"%o,D,"0 %d 1280 %d"%(HAUT,628-HAUT),"Children","Show","Always",[("Data",PF)],["IndexedEnabling/%d/%d/%s"%(o,NO,PO)]) for o in range(NO)]
+for LG in (0,1): button(N("vide_etape"),348,60,KEY,LINE,"Laisser cette étape vide",size=28)
 LG=0
-defs.append(("vide etape",G.component_definition([],btn2("vide etape","vide_etape","vide_etape",spec.NC,NF,(0,0,410,66),[("Data",PF)]),"00000000")))
-kids.append(G.entry("vide etape","vide etape",D,"846 96 410 66","No","Show","Always",[("Data",PF)],["RangedEnabling/6/%d/%d/%s"%(5+spec.NE,NL,PL)]))
-# questions : 8 grandes cases aux memes places pour toutes les questions
-CQ=lambda k:(24+(k%5)*249,100+(k//5)*158,236,120)   # 5 colonnes, 3 rangees
-q=[]
-for LG in (0,1):
-    t_=[]
-    for k,(titre,rep_,_) in enumerate(spec.QUESTIONS):
-        im=Image.new("RGB",(1280,628),BG); piste=k in (spec.AFF_PISTE,spec.AFF_BUS)
-        text(im,(32,66 if piste else 46),titre,"Regular" if piste else "SemiBold",26 if piste else 34,MUT if piste else TXT)
-        for i,t in ((i,x[0]) for i,x in enumerate(rep_) if x): button("_q.png",CQ(i)[2],CQ(i)[3],KEY,LINE,t,size=32); c=Image.open(OUT+"/_q.png"); im.paste(c,CQ(i)[:2],c)
-        NOTE={spec.P_PREC:"p",spec.P_SUIV:"p",spec.S_PREV:"s",spec.S_NEXT:"s",spec.TSEL:"t"}.get(k)
-        for y,(t,c) in enumerate({"t":[("Deux façons de l'utiliser",TXT),("Bouton maintenu : l'écran reste ouvert tant que tu tiens le bouton.",MUT),("Appui court : il reste ouvert jusqu'au choix d'une piste, ou 4 secondes.",MUT)],"s":[("Pour toujours retomber au même endroit",TXT),("Quand les 16 boutons du haut montrent tes pistes, leur nombre doit être un multiple du saut.",MUT),
-            ("Exemple pour x16 : 16, 32 ou 48 pistes. S'il en manque, ajoute des pistes vides à la fin du projet.",MUT)],
-          "p":[("Au bout du projet",TXT),("Le saut s'arrête sur la première ou la dernière piste. Le retour peut alors tomber ailleurs.",MUT),
-            ("Exemple avec 27 pistes, en x16 : piste 1, 17, 27, puis retour sur 11.",MUT)]}.get(NOTE,[])): text(im,(32,290+y*42),t,"SemiBold" if y==0 else "Regular",27 if y==0 else 25,c)
-        if piste: [text(im,(32,y),t,"Regular",23,MUT) for y,t in ((239,"Une vue du mixeur :"),(397,"Ouvrir un effet :"))]; text(im,(32,570),"Effet : la MPC ouvre le mixeur, vue Effets, puis l'emplacement choisi. S'il est vide, elle propose d'en charger un.","Regular",24,MUT)
-        save(im,N("question%d"%k)); t_.append(img(N("question%d"%k),["IndexedEnabling/%d/%d/%s"%(k+1,NQU,PQ)]))
-    for p_,k in (((PP,"Parameter %d"%ENP)[LG],spec.AFF_PISTE),("Parameter %d"%PBUS,spec.AFF_BUS)):
-        t_.append(G.entry("piste","Label",G.label_data("Value","ffffffff",38,"left verticallyCentred",None,"SemiBold"),"32 12 600 40","No","Show","Always",[("Data",p_)],["IndexedEnabling/%d/%d/%s"%(k+1,NQU,PQ)]))
-    defs.append(("questions %d"%LG,G.component_definition([],t_,"00000000")))
-    q.append(G.entry("questions","questions %d"%LG,D,"0 0 1280 628","No","Show","Always",(),vl(LG)))
-LG=0; os.remove(OUT+"/_q.png")
-q+=btn2("retour","retour","retour",spec.NQ,NR,(1106,16,150,60),[("Data",PR)])
-q+=[btn("reponse %d"%(i+1),"vide.png","vide.png",i,NR,CQ(i),[("Data",PR)]) for i in range(spec.NQ)]
-defs.append(("question",G.component_definition([],q,"ff17181b")))
-kids.append(G.entry("question","question",D,"0 0 1280 628","Children","Show","Always",[("Data",PR)],["RangedEnabling/1/%d/%d/%s"%(NQU-1,NQU,PQ)]))
+defs.append(("vide etape",G.component_definition([],btn2("vide etape","vide_etape","vide_etape",spec.NC,NF,(0,0,348,60),[("Data",PF)]),"00000000")))
+kids.append(G.entry("vide etape","vide etape",D,"696 16 348 60","No","Show","Always",[("Data",PF)],["RangedEnabling/6/%d/%d/%s"%(5+spec.NE,NL,PL)]))
 defs.append(("liste fonctions",G.component_definition([],kids,"ff17181b")))
 def use(n,d,p,b,inv=None,foc="Yes"): return G.entry(n,d,D,"%d %d %d %d"%b,foc,"Show","Always",[("Data","Parameter %d"%p)],inv)
 p1=[*img2("page1"),use("apprendre","apprendre",1,APP),use("choix","choix bouton",2,(BTN[0],BTN[1]+38,BTN[2],66)),
@@ -214,7 +243,7 @@ tab=lambda i,n,c:G.obj(("version",1),("tabName",n),("fnKeyIndex",i),("fnKeySubIn
 rep=lambda p,l:G.obj(("key","Parameter %d"%p),("value",l))
 A=[a for _,a in spec.ACTIONS]
 tui=G.obj(("pageData",G.obj(("version",1),("componentDefinitions",G.obj(("version",2),("importFiles",[]),("localComponentDefinitions",[G.obj(("key",k),("value",v)) for k,v in defs]))),
- ("replacementStrings",[rep(0,spec.STATUTS),rep(1,["Off","On"]),rep(2,[b for b,_ in spec.BOUTONS])]+[rep(i,A) for i in (3,4,5,6)]+[rep(i,["Off","On"]) for i in (7,8,9)]+[rep(10,spec.LISTES),rep(11,spec.ONGLETS),rep(12,["Case %d"%(i+1) for i in range(spec.NC)]+["Origine","Rien","-"]),rep(13,[b for b,_ in spec.BOUTONS]+["-"]),rep(14,["Aucune"]+["Question %d"%(i+1) for i in range(len(spec.QUESTIONS))]),rep(15,[str(i+1) for i in range(spec.NQ)]+["Retour","-"]),rep(16,["Piste %d"%i for i in range(1,33)]),rep(17,["Macro %d"%(i+1) for i in range(spec.NM)])]+[rep(18+e,["Vide"]+A[1:]) for e in range(spec.NE)]+[rep(18+spec.NE,["Off","On"]),rep(PBUS,["Submix %d"%i for i in range(1,9)]+["Return %d"%i for i in range(1,5)]+["Master (1/2)","Out 3/4","Out 5/6"]),rep(PBUS+1,["Français","English"]),rep(ENB,[spec.tr(b,1) for b,_ in spec.BOUTONS])]+[rep(ENG+g,[spec.tr(a,1) for a in A]) for g in range(4)]+[rep(ENE+e,["Empty"]+[spec.tr(a,1) for a in A[1:]]) for e in range(spec.NE)]+[rep(ENP,["Track %d"%i for i in range(1,33)])]),
+ ("replacementStrings",[rep(0,spec.STATUTS),rep(1,["Off","On"]),rep(2,[b for b,_ in spec.BOUTONS])]+[rep(i,A) for i in (3,4,5,6)]+[rep(i,["Off","On"]) for i in (7,8,9)]+[rep(10,spec.LISTES),rep(11,spec.ONGLETS),rep(12,["Case %d"%(i+1) for i in range(spec.NC)]+["Origine","Rien","-"]),rep(13,[b for b,_ in spec.BOUTONS]+["-"]),rep(14,["1-16","17-32","33-48","49-64"]),rep(16,["Piste %d"%i for i in range(1,spec.NP+1)]),rep(17,["Macro %d"%(i+1) for i in range(spec.NM)])]+[rep(18+e,["Vide"]+A[1:]) for e in range(spec.NE)]+[rep(18+spec.NE,["Off","On"]),rep(PBUS,["Submix %d"%i for i in range(1,9)]+["Return %d"%i for i in range(1,5)]+["Master (1/2)","Out 3/4","Out 5/6"]),rep(PBUS+1,["Français","English"]),rep(ENB,[spec.tr(b,1) for b,_ in spec.BOUTONS])]+[rep(ENG+g,[spec.tr(a,1) for a in A]) for g in range(4)]+[rep(ENE+e,["Empty"]+[spec.tr(a,1) for a in A[1:]]) for e in range(spec.NE)]+[rep(ENP,["Track %d"%i for i in range(1,spec.NP+1)])]),
  ("info",G.obj(("version",1),("type","CompleteDescription"))),("tabs",[tab(0,"MAPPING",p1),tab(1,"MACROS",p3),tab(2,"OPTIONS",p2)]))))
 none=G.obj(*[("Q-Link %d"%i,-1) for i in range(1,17)])   # aucun Q-Link : pas de reglage change par accident
 q=G.obj(("version",4),("info",G.obj(("version",1),("type","CompleteDescription"))),("Screen Mode Q-Links",G.obj(("version",4),("map",[G.obj(("Tab",t),("SubTab",1),("Bank Direction","Column"),("Q-Links",none)) for t in (1,2,3)]))),("Program Mode Q-Links",none))
