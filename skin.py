@@ -133,10 +133,10 @@ sous=lambda t,y:(lambda f:text(f,(32,y-HAUT),t,"Regular",24,MUT))
 page(0,suite(0,places(6,24,200,1232,72,6,8))+suite(0,places(24,24,318,1232,68,6,8),6),lambda f:(sous("Mixer",181)(f),sous("Autres vues",298)(f)))
 # 1 Deplacer
 dep=[]; rangs=[]
-for c,(l,x,lw,cw,nb) in enumerate(((("Piste précédente","Piste suivante","Step Prev","Step Next"),32,214,96,4),(("Matrice haut","Matrice bas","Matrice gauche","Matrice droite"),704,200,112,3))):
+for c,(l,x,lw,cw,nb) in enumerate(((("Piste précédente","Piste suivante")+(() if spec.SANS_STEP else ("Step Prev","Step Next")),32,214,96,4),(("Matrice haut","Matrice bas","Matrice gauche","Matrice droite"),704,200,112,3))):
     for r,t in enumerate(l):
         y=172-HAUT+r*84; rangs.append((t,x,y+37)); dep+=[(len(dep)+k,"x%d"%(1,4,8,16)[k],(x+lw+k*(cw+8),y,cw,74)) for k in range(nb)]
-page(1,dep+suite(1,places(6,24,524,1232,82,6,8),28),lambda f:[text(f,(x,y),t,"SemiBold",26,TXT) for t,x,y in rangs])
+page(1,dep+suite(1,places(2,24,340,630,158,2,8) if spec.SANS_STEP else places(6,24,524,1232,82,6,8),len(dep)),lambda f:[text(f,(x,y),t,"SemiBold",26,TXT) for t,x,y in rangs])
 # 2 Pistes : 4 pages de 16 numeros, puis quoi faire de la piste choisie
 PBQ=places(4,24,166,1232,52,4,8); PNU=places(16,24,228,1232,64,8,8)
 quoi=lambda l,d,y=424:[(d+i,t,b) for i,((_,t),b) in enumerate(zip(l,places(len(l),24,y,1232,88,7,8)))]
@@ -166,7 +166,7 @@ def sorties(f):
 ex=[fixe(anneau(b[2],b[3]),b,["IndexedEnabling/%d/15/%s"%(k,BU)]) for k,b in enumerate(PBU)]+[btn("sortie","vide.png","vide.png",k,15,b,[("Data",BU)]) for k,b in enumerate(PBU)]
 page(3,AB,sorties,ex+qui((BU,BU)),25); os.remove(OUT+"/_b.png")
 # 4 Commandes
-page(4,suite(4,places(6,24,172,1232,88,6,8))+suite(4,places(15,24,318,1232,90,5,10),6),sous("Mode des 16 boutons Step",290))
+page(4,suite(4,places(6,24,172,1232,120,3,10)) if spec.SANS_STEP else suite(4,places(6,24,172,1232,88,6,8))+suite(4,places(15,24,318,1232,90,5,10),6),(lambda f:None) if spec.SANS_STEP else sous("Mode des 16 boutons Step",290))
 # 5 Macros : une grande case par macro, sa chaine en dessous
 MA=[(k,"",(24+(k//4)*621,10+(k%4)*112,611,102)) for k in range(spec.NM)]
 for LG in (0,1):

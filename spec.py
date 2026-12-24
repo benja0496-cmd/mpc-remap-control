@@ -92,8 +92,8 @@ ACT_PISTE=[(0,"Juste la sélectionner"),(1,"Son plugin")]+[(8+v,t) for v,t in en
 ACT_BUS=[(0,"Juste l'afficher")]+[(1 if v==1 else 8+v,t) for v,t in enumerate(PAGES)]+[(2+i,t) for i,t in enumerate(EFFETS)]
 nom=lambda a:NOM[a].replace("Vue ","").replace("Boutons Step > ","")
 CASES=[[(35+v,t) for v,t in enumerate(PAGES)]+[(12,"Dernière page")]+[(10+i,nom(10+i)) for i,v in enumerate(VUES) if v!="Track Mixer"],
- [(a,FOIS[k]) for l in (PREC,SUIV,SPREV,SNEXT) for k,a in enumerate(l)]+[(900+4*d+k,FOIS[k]) for d in range(4) for k in range(3)]+[(a,nom(a)) for a in (6,7,920,921,922,923)],
- [],[],[(a,nom(a)) for a in [42,43,50,51,52,53]+[930+i for i,m in enumerate(MODES_STEP) if m]],[(97+i,nom(97+i)) for i in range(NM)]]
+ [(a,FOIS[k]) for l in ((PREC,SUIV) if SANS_STEP else (PREC,SUIV,SPREV,SNEXT)) for k,a in enumerate(l)]+[(900+4*d+k,FOIS[k]) for d in range(4) for k in range(3)]+[(a,nom(a)) for a in ((6,7) if SANS_STEP else (6,7,920,921,922,923))],
+ [],[],[(a,nom(a)) for a in [42,43,50,51,52,53]+[930+i for i,m in enumerate(MODES_STEP) if m and not SANS_STEP]],[(97+i,nom(97+i)) for i in range(NM)]]
 NC=35; assert max(len(c) for c in CASES)<=NC and 16+len(ACT_PISTE)<=NC   # onglet Pistes : cases 0 a 15 = numeros, puis ACT_PISTE
 assert len({n for _,n in BOUTONS})==len(BOUTONS)
 for n in range(1,NP+1): assert all(pid(n,k) in NOM for k,_ in ACT_PISTE)

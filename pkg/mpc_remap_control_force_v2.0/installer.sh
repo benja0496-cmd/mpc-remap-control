@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control 1.8.2 pour MPC XL : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 2.0 pour Akai Force : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -9,12 +9,12 @@ V1=/data/boutons_pistes
 SAVE=/data/boutons-sauvegarde
 T=$SAVE/avant
 DD=/run/systemd/system/acvs.service.d
-# Disque interne : celui qui contient "MPC Documents"
+# Disque interne de la Force : celui qui contient "Force Documents"
 R=""
-for d in /sdcard /nvme /storage /data/UserData /data /media/az01-internal /media/az01-internal-sd; do
-  if [ -z "$R" ] && [ -d "$d/MPC Documents" ]; then R=$d; fi
+for d in /sdcard /nvme /storage /data /media/az01-internal /media/az01-internal-sd; do
+  if [ -z "$R" ] && [ -d "$d/Force Documents" ]; then R=$d; fi
 done
-DEV="$R/MPC Documents/Devices"
+DEV="$R/Force Documents/Devices"
 PL="ABRACADABJA - VST - MPC Remap Control"
 PL1="Perso - VST - Boutons"         # ancien nom
 PL2="AA Utility - VST - Boutons"    # ancien nom
@@ -52,15 +52,14 @@ annuler() {
   exit 1
 }
 echo "Machine : $(uname -m)"; grep '\]' /proc/asound/cards || true
-CODE=$(tr -d '\000' < /sys/firmware/devicetree/base/inmusic,product-code 2>/dev/null || true); echo "Modele / model : ${CODE:-?}"
-case "$CODE" in ACVC) ;; *) stop "version pour MPC XL seulement / for the MPC XL only" ;; esac
-[ "$(uname -m)" = aarch64 ] || stop "cette version est pour la MPC XL (64 bits) / this version is for the MPC XL"
-[ ! -e /dev/shm/.mmPath ] || stop "MockbaMod est encore actif. Retire sa carte SD et redemarre la MPC. / MockbaMod is still active: remove its SD card and restart the MPC."
-[ -n "$R" ] || { df -h; ls -d /media/* 2>/dev/null; stop "dossier introuvable / folder not found : MPC Documents"; }
+[ "$(uname -m)" = armv7l ] || stop "cette version est pour l'Akai Force (32 bits) / this version is for the Akai Force"
+grep -qi "force" /proc/asound/cards || stop "ce n'est pas une Akai Force / not an Akai Force"
+[ ! -e /dev/shm/.mmPath ] || stop "MockbaMod est encore actif. Retire sa carte SD et redemarre la Force. / MockbaMod is still active: remove its SD card and restart the Force."
+[ -n "$R" ] || { df -h; ls -d /media/* 2>/dev/null; stop "dossier introuvable / folder not found : Force Documents"; }
 echo "Disque interne / internal drive : $R"
 systemctl cat acvs >/dev/null 2>&1 || stop "service acvs introuvable / not found"
 EXE=$(readlink "/proc/$(pidof MPC | cut -d' ' -f1)/exe" 2>/dev/null || true)
-if [ -n "$EXE" ] && ! grep -aq RequestModeChange "$EXE"; then stop "MPC OS trop ancien, il faut la 3.10.1 ou plus recente / MPC OS too old, 3.10.1 or newer needed"; fi
+if [ -n "$EXE" ] && ! grep -aq RequestModeChange "$EXE"; then echo "ATTENTION : ce systeme semble trop ancien (il faut la 3.10.1 ou plus recente). / This MPC OS looks too old (3.10.1 or newer needed)."; fi
 mkdir -p "$DEV" || stop "impossible de creer / cannot create : $DEV"
 mkdir -p "$VST" || stop "impossible de creer / cannot create : $VST"
 echo "Dossier des plugins / plugin folder : $VST"
@@ -118,7 +117,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.8.2 XL est active. / RESULT: version 1.8.2 for XL is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 2.0 Force est active. / RESULT: version 2.0 for Force is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
 # 4. Le script qui recharge les modules a l'allumage (Addin Restore). Celui d'un autre est laisse tel quel.
 AR="$DEV/Addin Restore"

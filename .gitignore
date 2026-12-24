@@ -9,22 +9,22 @@ pkg/mpc_remap_control_v2.0/Restore/
 /dist/
 /catalog/out/
 /MPC-Remap-Control-Live-III-2.0.zip
-/mpc_remap_control_force_v1.8.2.tar.gz
-pkg/mpc_remap_control_force_v1.8.2/boutons_pistes.so
-pkg/mpc_remap_control_force_v1.8.2/boutonsPistes.lua
-pkg/mpc_remap_control_force_v1.8.2/LICENSE
-pkg/mpc_remap_control_force_v1.8.2/Restore/
-pkg/mpc_remap_control_force_v1.8.2/ABRACADABJA - VST - MPC Remap Control/
-/mpc_remap_control_gen1_v1.8.2.tar.gz
-pkg/mpc_remap_control_gen1_v1.8.2/boutons_pistes.so
-pkg/mpc_remap_control_gen1_v1.8.2/boutonsPistes.lua
-pkg/mpc_remap_control_gen1_v1.8.2/LICENSE
-pkg/mpc_remap_control_gen1_v1.8.2/Restore/
-pkg/mpc_remap_control_gen1_v1.8.2/ABRACADABJA - VST - MPC Remap Control/
+/mpc_remap_control_force_v2.0.tar.gz
+pkg/mpc_remap_control_force_v2.0/boutons_pistes.so
+pkg/mpc_remap_control_force_v2.0/boutonsPistes.lua
+pkg/mpc_remap_control_force_v2.0/LICENSE
+pkg/mpc_remap_control_force_v2.0/Restore/
+pkg/mpc_remap_control_force_v2.0/ABRACADABJA - VST - MPC Remap Control/
+/mpc_remap_control_gen1_v2.0.tar.gz
+pkg/mpc_remap_control_gen1_v2.0/boutons_pistes.so
+pkg/mpc_remap_control_gen1_v2.0/boutonsPistes.lua
+pkg/mpc_remap_control_gen1_v2.0/LICENSE
+pkg/mpc_remap_control_gen1_v2.0/Restore/
+pkg/mpc_remap_control_gen1_v2.0/ABRACADABJA - VST - MPC Remap Control/
 /MPC-Remap-Control-*.zip
-/mpc_remap_control_xl_v1.8.2.tar.gz
-pkg/mpc_remap_control_xl_v1.8.2/boutons_pistes.so
-pkg/mpc_remap_control_xl_v1.8.2/boutonsPistes.lua
-pkg/mpc_remap_control_xl_v1.8.2/LICENSE
-pkg/mpc_remap_control_xl_v1.8.2/Restore/
-pkg/mpc_remap_control_xl_v1.8.2/ABRACADABJA - VST - MPC Remap Control/
+/mpc_remap_control_xl_v2.0.tar.gz
+pkg/mpc_remap_control_xl_v2.0/boutons_pistes.so
+pkg/mpc_remap_control_xl_v2.0/boutonsPistes.lua
+pkg/mpc_remap_control_xl_v2.0/LICENSE
+pkg/mpc_remap_control_xl_v2.0/Restore/
+pkg/mpc_remap_control_xl_v2.0/ABRACADABJA - VST - MPC Remap Control/

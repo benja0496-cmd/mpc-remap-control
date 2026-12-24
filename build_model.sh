@@ -4,11 +4,11 @@ set -e
 cd "$(dirname "$0")"
 : "${MPC_SDK:?set MPC_SDK to the folder of the MPC Plugin SDK}"
 T="arm-linux-gnueabihf.2.31 -mcpu=cortex_a17"; B=32
-case "${1:-}" in force) D=BoutonsForce; M="Akai Force"; DOC="Force Documents"; Z=MPC-Remap-Control-Force-1.8.2 ;;
-  gen1) D=BoutonsGen1; M="MPC Live, Live II, One and X"; DOC="MPC Documents"; Z=MPC-Remap-Control-Gen1-1.8.2 ;;
-  xl) D=BoutonsXL; M="MPC XL"; DOC="MPC Documents"; Z=MPC-Remap-Control-XL-1.8.2; T=aarch64-linux-gnu.2.31; B=64 ;; *) echo "usage: build_model.sh force|gen1|xl"; exit 1 ;; esac
+case "${1:-}" in force) D=BoutonsForce; M="Akai Force"; DOC="Force Documents"; Z=MPC-Remap-Control-Force-2.0 ;;
+  gen1) D=BoutonsGen1; M="MPC Live, Live II, One and X"; DOC="MPC Documents"; Z=MPC-Remap-Control-Gen1-2.0 ;;
+  xl) D=BoutonsXL; M="MPC XL"; DOC="MPC Documents"; Z=MPC-Remap-Control-XL-2.0; T=aarch64-linux-gnu.2.31; B=64 ;; *) echo "usage: build_model.sh force|gen1|xl"; exit 1 ;; esac
 export MPC_SDK MACHINE=$1
-N=mpc_remap_control_$1_v1.8.2; K=$PWD/pkg/$N
+N=mpc_remap_control_$1_v2.0; K=$PWD/pkg/$N
 grep -qx "scriptVersion=1.0" "$K/boutonsPistes.ini" || { echo "boutonsPistes.ini: scriptVersion must be 1.0"; exit 1; }
 OUT="ABRACADABJA - VST - MPC Remap Control"
 P=$MPC_SDK/plugins/$D
@@ -19,7 +19,7 @@ sed "s/MPC Live III/$M/" plugin/plugin.json > "$P/plugin.json"
 cp plugin/README.md "$P/"; cp plugin/src/Boutons.cpp plugin/src/poser.h "$W/table.h" "$P/src/"
 (cd "$W" && python3 skin.py)
 (cd "$MPC_SDK" && python3 tools/build.py plugins/$D)
-python3 force/lua.py pkg/mpc_remap_control_v1.6/boutonsPistes.lua "$K/boutonsPistes.lua" $1
+python3 force/lua.py pkg/mpc_remap_control_v2.0/boutonsPistes.lua "$K/boutonsPistes.lua" $1
 # zig, as the SDK does: the Force has an older glibc than a desktop cross-compiler links against.
 ZIG="$MPC_SDK/.sdk-tools/zigenv/bin/python -m ziglang"
 module() { $ZIG cc -target $T -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-const-variable \

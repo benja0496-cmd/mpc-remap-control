@@ -1,5 +1,5 @@
 #!/bin/sh
-# MPC Remap Control 1.8.2 pour MPC Live, Live II, One, One+, X, X SE (Gen1) : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
+# MPC Remap Control 2.0 pour MPC XL : module reglable + plugin "MPC Remap Control". Ne touche ni a MPC.settings ni au systeme (lecture seule).
 # En cas de probleme, tout est remis comme avant (version precedente comprise).
 set -e
 cd "$(dirname "$0")"
@@ -53,8 +53,8 @@ annuler() {
 }
 echo "Machine : $(uname -m)"; grep '\]' /proc/asound/cards || true
 CODE=$(tr -d '\000' < /sys/firmware/devicetree/base/inmusic,product-code 2>/dev/null || true); echo "Modele / model : ${CODE:-?}"
-case "$CODE" in ACV8|ACVB|ACVA|ACVA2|ACV5|ACV5S) ;; *) stop "version pour MPC Live, Live II, One, One+, X, X SE seulement / for these models only" ;; esac
-[ "$(uname -m)" = armv7l ] || stop "cette version est pour MPC Gen1 (32 bits) / this version is for Gen1 MPCs"
+case "$CODE" in ACVC) ;; *) stop "version pour MPC XL seulement / for the MPC XL only" ;; esac
+[ "$(uname -m)" = aarch64 ] || stop "cette version est pour la MPC XL (64 bits) / this version is for the MPC XL"
 [ ! -e /dev/shm/.mmPath ] || stop "MockbaMod est encore actif. Retire sa carte SD et redemarre la MPC. / MockbaMod is still active: remove its SD card and restart the MPC."
 [ -n "$R" ] || { df -h; ls -d /media/* 2>/dev/null; stop "dossier introuvable / folder not found : MPC Documents"; }
 echo "Disque interne / internal drive : $R"
@@ -118,7 +118,7 @@ sleep 20
 [ "$(mpcpid)" = "$P1" ] || annuler "MPC a redemarre tout seul"
 rm -rf "$V1"
 echo "--- journal"; cat "$LOG" 2>/dev/null || echo "(vide)"
-if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 1.8.2 Gen1 est active. / RESULT: version 1.8.2 for Gen1 is active."
+if grep -q "script Lua detecte" "$LOG" 2>/dev/null; then echo "RESULTAT : la version 2.0 XL est active. / RESULT: version 2.0 for XL is active."
 else echo "RESULTAT : MPC tourne, mais script Lua pas encore detecte. Verifie Preferences > Enhancements. / Script not detected yet: check Preferences > Enhancements."; fi
 # 4. Le script qui recharge les modules a l'allumage (Addin Restore). Celui d'un autre est laisse tel quel.
 AR="$DEV/Addin Restore"

@@ -1,6 +1,6 @@
 # Installer of a machine (simu_model.sh force|gen1|xl), in a simulated system (needs busybox): failure, upgrade from v17, MockbaMod, removal.
 set -u
-M=${1:?force or gen1}; case $M in force) DOC="Force Documents" ;; gen1) DOC="MPC Documents" ;; xl) DOC="MPC Documents"; CODE=${CODE:-ACVC}; U=aarch64 ;; esac; N=mpc_remap_control_${M}_v1.8.2
+M=${1:?force or gen1}; case $M in force) DOC="Force Documents" ;; gen1) DOC="MPC Documents" ;; xl) DOC="MPC Documents"; CODE=${CODE:-ACVC}; U=aarch64 ;; esac; N=mpc_remap_control_${M}_v2.0
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 Q=$(mktemp -d "${SIM_DIR:-$HOME}/force-sim.XXXXXX"); mkdir -p $Q/bin "$Q/sdcard/$DOC" $Q/sys/firmware/devicetree/base $Q/proc/42 $Q/proc/asound $Q/tmp $Q/data $Q/dev/shm $Q/run/systemd/system "$Q/sdcard/VST2 Plugins/Autre"
 echo x > "$Q/sdcard/VST2 Plugins/Autre/a"; DD=$Q/run/systemd/system/acvs.service.d

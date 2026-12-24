@@ -15,7 +15,7 @@ printf '#include <unistd.h>\nint main(int c,char**v){(void)v;if(c>1)_exit(1);sle
 mkdir -p $W/bin; printf '#!/bin/sh\necho "$@" >> %s/systemctl.txt\n' $W > $W/bin/systemctl; chmod +x $W/bin/systemctl
 DT=$L/sys/firmware/devicetree/base; mkdir -p $DT; code() { printf "$1\0" > "$DT/inmusic,product-code"; }
 q() { $QE -L $L "$@"; }
-mkdir -p "/sdcard/$DOC" "/sdcard/VST2 Plugins"; python3 -m zipfile -e "$ROOT/MPC-Remap-Control-$Z-1.8.2.zip" $W/z; cp -r $W/z/*/portable/* "/sdcard/VST2 Plugins/"
+mkdir -p "/sdcard/$DOC" "/sdcard/VST2 Plugins"; python3 -m zipfile -e "$ROOT/MPC-Remap-Control-$Z-2.0.zip" $W/z; cp -r $W/z/*/portable/* "/sdcard/VST2 Plugins/"
 ouvre() { q "$W/MPC" "$P/VST/boutons-arm$BI.so"; }
 code ACVG; ck "wrong machine" '[ "$(ouvre)" = "statut : Autre machine" ] && [ ! -e $A ]'
 code $CODE; touch /dev/shm/.mmPath; ck "MockbaMod" '[ "$(ouvre)" = "statut : Addin Restore absent" ] && [ ! -e $A ]'; rm /dev/shm/.mmPath
