@@ -22,13 +22,16 @@ class Page:
     def save(s,n): s.im.resize((1280*K,628*K),Image.LANCZOS).save(os.path.join(HERE,n),optimize=True)
 def cells(n,x,y,w,h,cols,g): cw=(w-(cols-1)*g)//cols; return [(x+(i%cols)*(cw+g),y+(i//cols)*(h+g),cw,h) for i in range(n)]
 # MAPPING, one button with a function on each gesture
-p=Page(); p.box((24,20,360,104),CARD,RED); p.text(204,57,T("APPRENDRE"),"Bold",30,TXT,"mm"); p.text(204,92,T("puis appuie sur un vrai bouton"),"Regular",23,MUT,"mm")
-p.box((400,20,560,104),CARD,LINE); p.text(424,46,T("Bouton à régler"),"Regular",23,MUT); p.text(424,90,"Locate","SemiBold",28); p.chevron(924,72)
-p.box((976,20,280,104),CARD); p.d.ellipse((998*Z,50*Z,1016*Z,68*Z),fill=GRN); p.text(1026,58,T("Actif"),"SemiBold",27); p.text(998,94,T("les réglages s'appliquent"),"Regular",22,MUT)
-for g,(h,a) in enumerate(zip(["un appui normal","deux appuis rapides","bouton maintenu une demi-seconde","Shift tenu, puis le bouton"],[21,20,36,spec.pid(37,1)])):
-    y=144+118*g; p.box((24,y,1232,104),CARD); p.text(48,y+36,T(spec.GESTES[g]),"SemiBold",30); p.text(48,y+73,T(h),"Regular",23,MUT)
-    p.box((494,y+12,750,80),FIELD,LINE,12); p.text(518,y+52,T(spec.NOM[a]),"SemiBold",28); p.chevron(1206,y+52)
-p.save("mapping.png")
+def mapping(NAME,BTN,ACT):
+    p=Page(); p.box((24,20,360,104),CARD,RED); p.text(204,57,T("APPRENDRE"),"Bold",30,TXT,"mm"); p.text(204,92,T("puis appuie sur un vrai bouton"),"Regular",23,MUT,"mm")
+    p.box((400,20,560,104),CARD,LINE); p.text(424,46,T("Bouton à régler"),"Regular",23,MUT); p.text(424,90,BTN,"SemiBold",28); p.chevron(924,72)
+    p.box((976,20,280,104),CARD); p.d.ellipse((998*Z,50*Z,1016*Z,68*Z),fill=GRN); p.text(1026,58,T("Actif"),"SemiBold",27); p.text(998,94,T("les réglages s'appliquent"),"Regular",22,MUT)
+    for g,(h,a) in enumerate(zip(["un appui normal","deux appuis rapides","bouton maintenu une demi-seconde","Shift tenu, puis le bouton"],ACT)):
+        y=144+118*g; p.box((24,y,1232,104),CARD); p.text(48,y+36,T(spec.GESTES[g]),"SemiBold",30); p.text(48,y+73,T(h),"Regular",23,MUT)
+        p.box((494,y+12,750,80),FIELD,LINE,12); p.text(518,y+52,T(spec.NOM[a]),"SemiBold",28); p.chevron(1206,y+52)
+    p.save(NAME)
+if spec.FORCE: mapping("force_mapping.png","Navigate",[24,38,36,spec.pid(12,2)]); sys.exit()   # MACHINE=force
+mapping("mapping.png","Locate",[21,20,36,spec.pid(37,1)])
 # Tracks page, track 37 > its plugin
 p=Page(); p.text(32,32,T("%s : que doit faire le bouton ?"%spec.GESTES[0]),"SemiBold",32); p.text(32,70,T("Actuel :"),"Regular",24,MUT); p.text(126,70,T(spec.NOM[spec.pid(37,1)]),"SemiBold",24)
 p.key((696,16,190,60),T("Origine"),size=28); p.key((894,16,150,60),T("Rien"),size=28); p.key((1106,16,150,60),T("Fermer"),FIELD)

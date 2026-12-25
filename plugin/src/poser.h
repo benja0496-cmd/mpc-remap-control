@@ -118,10 +118,12 @@ inline void faire()
     std::string ici = d.dli_fname;                            // .../<dossier du plugin>/VST/boutons-arm64.so
     for (int i = 0; i < 2; ++i) { const size_t p = ici.rfind('/'); if (p == std::string::npos) return; ici.resize(p); }
     const std::string src = ici + "/Module/";
-    if (access((src + "boutons_pistes.bin").c_str(), R_OK)) return;
-#ifdef POSER_DOCUMENTS
+#ifdef POSER_DOCUMENTS                        // dit aussi pour la version du catalogue, sans dossier Module/
     const int refus = machine();
     if (refus != ABSENT) { memo() = refus; return; }
+#endif
+    if (access((src + "boutons_pistes.bin").c_str(), R_OK)) return;
+#ifdef POSER_DOCUMENTS
     const std::vector<std::string> docs = documents();
     if (docs.empty()) { memo() = SANS_DOSSIER; return; }
 #else

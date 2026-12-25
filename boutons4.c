@@ -107,6 +107,7 @@ static int script_alive(void)
 enum { APPUI, DOUBLE, LONG, SHIFT };
 static pthread_mutex_t mtx;
 static pthread_once_t init_once = PTHREAD_ONCE_INIT;
+static int etranger;                     // pas la bonne machine, ou MockbaMod : le module n'existe pas pour le plugin
 static int inerte;                       // version catalogue : un autre exemplaire du module est deja charge
 static uint16_t act[NB][4], macro[NM][NE];
 #define NNOTE 128
@@ -244,6 +245,25 @@ static int copier(const char *de, const char *vers)   // 1 : copie ; 0 : deja pa
 }
 
 #ifdef POSER_DOCUMENTS
+// La machine de table.h, sans MockbaMod ? Le catalogue propose les paquets 32 bits a toutes les machines 32 bits.
+static int bonne_machine(void)
+{
+    char *t = NULL, code[80];
+    size_t n = 0;
+    int ok = 0;
+    if (!access("/dev/shm/.mmPath", F_OK)) return 0;
+    if (lire("/sys/firmware/devicetree/base/inmusic,product-code", &t, &n)) {
+        snprintf(code, sizeof code, " %.*s ", (int)strnlen(t, n < 64 ? n : 64), t);
+        ok = strlen(code) > 2 && strstr(POSER_CODES, code);
+        free(t);
+        t = NULL;
+    }
+#ifdef POSER_CARTE
+    if (!ok && lire("/proc/asound/cards", &t, &n)) { ok = memmem(t, n, POSER_CARTE, strlen(POSER_CARTE)) != NULL; free(t); }
+#endif
+    return ok;
+}
+
 static int poser_script(const char *dos, const char *devices)
 {
     static const char *const f[] = { "boutonsPistes.lua", "boutonsPistes.ini" };
@@ -306,6 +326,9 @@ __attribute__((constructor)) static void preparer(void)
         return;
     }
     snprintf(dos, sizeof dos, "%.*s", (int)(strrchr(d.dli_fname, '/') - d.dli_fname), d.dli_fname);
+#ifdef POSER_DOCUMENTS
+    if (!bonne_machine()) { inerte = etranger = 1; logf_("autre machine, ou MockbaMod : le module ne fait rien"); return; }
+#endif
     securite(dos);
     snprintf(vers, sizeof vers, "%s/boutons.conf", dos);
     static const char *const anciens[] = { "/data/mpc-addins/boutons-pistes/boutons.conf", "/data/boutons-sauvegarde/boutons.conf" };
@@ -351,7 +374,7 @@ static void kick(void) { if (wake[1] >= 0 && write(wake[1], "", 1) < 0) { /* ple
 EXPORT int bp_ctl(int op, int a, int b, int c)
 {
     pthread_once(&init_once, init);
-    if (op == 0) return 7;               // 7 : pistes 33 a 64
+    if (op == 0) return etranger ? 0 : 7;               // 7 : pistes 33 a 64
     int r = 0, changed = 0;
     pthread_mutex_lock(&mtx);
     switch (op) {
